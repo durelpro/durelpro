@@ -3,6 +3,7 @@ import type { AppRoleCode } from "@/lib/auth/rbac";
 import { prisma } from "@/lib/db/prisma";
 import { resolveReferenceHub } from "@/lib/maps/providers";
 import type { CourierUpdateDeliveryInput } from "@/lib/validation/phase8";
+import { awardLoyaltyForConfirmedOrder } from "./loyalty";
 import { getRealtimeTransport } from "./realtime";
 
 const TX_OPTIONS = { maxWait: 10000, timeout: 20000 } as const;
@@ -433,6 +434,10 @@ export async function confirmOrderReceiptByCustomer(
 
     return updatedOrder;
   }, TX_OPTIONS);
+
+  await awardLoyaltyForConfirmedOrder(result.id).catch((err) =>
+    console.error("Loyalty award on receipt error:", err)
+  );
 
   getRealtimeTransport().publishOrderUpdate({
     type: "ORDER_UPDATED",

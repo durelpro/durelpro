@@ -1,8 +1,8 @@
 # ZAPATA SHOP — SUIVI DE PROGRESSION
 
 **Dernière mise à jour :** 28 novembre 2026  
-**Phase actuelle :** Prêt pour Phase 9 — Expériences innovantes, fidélité et IA  
-**Dernière phase validée :** Phase 8 — Livraison et suivi
+**Phase actuelle :** Prêt pour Phase 10 — Qualité, performance, accessibilité et sécurité  
+**Dernière phase validée :** Phase 9 — Expériences innovantes, fidélité et IA
 
 ---
 
@@ -35,8 +35,13 @@
   - Carte interactive **Leaflet + OpenStreetMap** (`DeliveryLeafletMap.tsx`, abstraction multi-fournisseurs `src/lib/maps/providers.ts` prête pour Carto/Mapbox) avec **distinction honnête GPS** : marqueur GPS en direct uniquement si transmis volontairement par le livreur (`hasLiveGps === true`), sinon zone de référence Cameroun/Europe avec mention transparente (zéro GPS simulé).
   - Temps réel interchangeable (`src/services/realtime.ts`, flux SSE `/api/realtime/orders/[orderNumber]`) synchronisant instantanément les mises à jour admin/livreur/client.
   - Vérifications exécutées : `pnpm test` (**19 fichiers, 64/64 tests** incluant intégration PostgreSQL isolation livreur/GPS/incidents/confirmation), `pnpm typecheck` (0 erreur), `pnpm lint` (0 erreur), `pnpm build` (**62/62 pages**, 39,0 s).
-- [ ] **Phase 9 — Expériences innovantes, fidélité et IA** *(Prochaine étape)*
-- [ ] **Phase 10 — Qualité, performance, accessibilité et sécurité**
+- [x] **Phase 9 — Expériences innovantes, fidélité et IA** *(VALIDÉE)*
+  - **Outfit Builder** (`/tenues`, `OutfitBuilderClient.tsx`, `/api/experiences/outfits`, `src/services/styling.ts`) : composition complète sur 6 emplacements (`Haut`, `Bas`, `Chaussures`, `Accessoires`, `Parfums`, `Bijoux`), glisser-déposer + sélection rapide, aperçu de tenue, total exact XAF, vérification des stocks réels, sauvegarde favoris, partage WhatsApp, suggestion IA et ajout global au panier.
+  - **Styliste IA** (`/styliste-ia`, `AiStylistClient.tsx`, `/api/experiences/stylist`) : comprend occasion, style, palette, budget max XAF et pointure/taille, propose des tenues composées exclusivement de pièces disponibles en stock avec prix exacts et explication transparente ; respecte le fournisseur IA configuré dans `StoreSettings`.
+  - **Tinder du style** (`/style-swipe`, `StyleSwipeClient.tsx`, `/api/experiences/swipe`) : deck interactif par swipe Framer Motion (Passer / J'aime), enregistrement direct en favoris PostgreSQL, détection en direct des préférences et recommandations sur-mesure issues du stock réel.
+  - **Fidélité & Parrainage anti-abus** (`/fidelite`, `LoyaltyReferralClient.tsx`, `src/services/loyalty.ts`, `/api/loyalty`, `/api/loyalty/redeem`, `/api/loyalty/birthday`, `/api/referrals/apply`) : points par achat confirmé calculés serveur avec idempotence stricte (`referenceKey` unique empêchant toute double récompense), niveaux Bronze / Argent / Or, accès anticipé, cadeau anniversaire annuel, échange atomique de points contre vrai code promo XAF usage unique, code/lien parrain unique, partage WhatsApp, interdiction d'auto-parrainage et validation parrain/filleul au 1er achat confirmé.
+  - Vérifications exécutées : `pnpm test` (**21 fichiers, 68/68 tests** incluant intégration PostgreSQL complète styling + fidélité idempotente + parrainage anti-abus), `pnpm typecheck` (0 erreur), `pnpm lint` (0 erreur), `pnpm build` (**70/70 pages**, 17,1 s).
+- [ ] **Phase 10 — Qualité, performance, accessibilité et sécurité** *(Prochaine étape)*
 - [ ] **Phase 11 — Documentation et déploiement**
 
 ---
@@ -44,11 +49,11 @@
 ## Dépendances externes manquantes (non bloquantes en Sandbox/déterministe, requises pour Production live)
 
 - Clés API paiements live : `ORANGE_MONEY_MERCHANT_KEY`, `MTN_MOMO_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `PAYMENT_WEBHOOK_SECRET`.
-- Clé IA live pour enrichissement rédactionnel du Bot ZAPATA : `GEMINI_API_KEY` ou `OPENAI_API_KEY` (le bot fonctionne déjà en mode déterministe ancré PostgreSQL sans clé).
+- Clé IA live pour enrichissement rédactionnel du Bot ZAPATA / Styliste IA : `GEMINI_API_KEY` ou `OPENAI_API_KEY` (les deux fonctionnent déjà en mode déterministe ancré PostgreSQL sans clé).
 - Numéro WhatsApp officiel configuré en base (`StoreSettings.whatsappNumber`) ou via `NEXT_PUBLIC_WHATSAPP_NUMBER`.
 
 ---
 
 ## Prochaine action exacte
 
-Démarrer la **Phase 9 — Expériences innovantes, fidélité et IA** : Outfit Builder (composition complète de tenue avec prix total XAF et ajout global au panier), Styliste IA ancré sur le vrai catalogue PostgreSQL, Tinder du style (découverte par swipe avec apprentissage des préférences), et programme Fidélité (points, niveaux Bronze/Silver/Gold, historique) + Parrainage anti-abus vérifié côté serveur.
+Démarrer la **Phase 10 — Qualité, performance, accessibilité WCAG 2.2 AA et sécurité** : audit sécurité applicative (en-têtes CSP/HSTS/XSS/CSRF/rate-limiting), audit accessibilité WCAG 2.2 AA, revue performance bundles/images/mobile, suite complète de tests fonctionnels/E2E et rapport d'audit `/docs/security.md`.

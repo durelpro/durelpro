@@ -7,6 +7,7 @@ import {
   RoleCode,
 } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
+import { awardLoyaltyForConfirmedOrder } from "@/services/loyalty";
 import { getPaymentConfiguration } from "@/services/payments";
 import { getRealtimeTransport } from "@/services/realtime";
 import type {
@@ -618,7 +619,15 @@ export async function updateOrderStatusAdmin(
     });
 
     return updated;
-  }, TX_OPTIONS).then((updated) => {
+  }, TX_OPTIONS).then(async (updated) => {
+    if (
+      updated.status === OrderStatus.PAYMENT_CONFIRMED ||
+      updated.status === OrderStatus.DELIVERED
+    ) {
+      await awardLoyaltyForConfirmedOrder(updated.id).catch((err) =>
+        console.error("Loyalty award error:", err)
+      );
+    }
     getRealtimeTransport().publishOrderUpdate({
       type: "ORDER_UPDATED",
       orderNumber: updated.orderNumber,

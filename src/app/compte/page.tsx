@@ -152,6 +152,18 @@ export default async function ComptePage() {
             >
               Suivre une commande →
             </Link>
+            <Link
+              href="/fidelite"
+              className="text-sm font-medium text-[var(--color-gold-text)] hover:underline"
+            >
+              Fidélité & Parrainage →
+            </Link>
+            <Link
+              href="/tenues"
+              className="text-sm font-medium text-[var(--color-gold-text)] hover:underline"
+            >
+              Outfit Builder & Styliste IA →
+            </Link>
             {canAccessCourierPortal(session.user.role) && (
               <Link
                 href="/livreur"
