@@ -2,8 +2,25 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { hashPassword, hashToken } from "@/lib/auth/password";
 import { resetPasswordSchema } from "@/lib/validation/auth";
+import {
+  buildRateLimitHeaders,
+  checkRateLimit,
+  getClientIp,
+} from "@/lib/security/rate-limit";
 
 export async function POST(request: Request) {
+  const rl = checkRateLimit({
+    key: `reset-pw:${getClientIp(request)}`,
+    limit: 5,
+    windowMs: 15 * 60 * 1000,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Trop de tentatives de réinitialisation. Patientez quelques minutes." },
+      { status: 429, headers: buildRateLimitHeaders(rl) }
+    );
+  }
+
   try {
     const body: unknown = await request.json();
     const parsed = resetPasswordSchema.safeParse(body);

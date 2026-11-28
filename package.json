@@ -16,7 +16,9 @@
     "db:migrate:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "media:generate": "tsx scripts/generate-images.ts",
-    "media:optimize": "tsx scripts/optimize-images.ts"
+    "media:optimize": "tsx scripts/optimize-images.ts",
+    "e2e:smoke": "node scripts/e2e-smoke.mjs",
+    "predeploy:check": "node scripts/predeploy-check.mjs"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.9.0",

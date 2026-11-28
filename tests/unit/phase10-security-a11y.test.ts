@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { isAllowedCsrfOrigin } from "@/lib/security/csrf";
 import {
   buildRateLimitHeaders,
   checkRateLimit,
@@ -84,5 +85,37 @@ describe("Phase 10 — Security Hardening, Rate Limiting & WCAG 2.2 AA Static Au
     expect(layout).toContain('lang="fr"');
     expect(layout).toContain('href="#main-content"');
     expect(layout).toContain('<main id="main-content"');
+  });
+
+  it("blocks cross-origin state-changing API requests (CSRF Origin/Host guard)", () => {
+    const evilReq = {
+      method: "POST",
+      url: "https://zapata.cm/api/orders",
+      headers: new Headers({
+        host: "zapata.cm",
+        origin: "https://evil-attacker.example",
+      }),
+    };
+    expect(isAllowedCsrfOrigin(evilReq)).toBe(false);
+
+    const sameOriginReq = {
+      method: "POST",
+      url: "https://zapata.cm/api/orders",
+      headers: new Headers({
+        host: "zapata.cm",
+        origin: "https://zapata.cm",
+      }),
+    };
+    expect(isAllowedCsrfOrigin(sameOriginReq)).toBe(true);
+
+    const safeGetReq = {
+      method: "GET",
+      url: "https://zapata.cm/api/products",
+      headers: new Headers({
+        host: "zapata.cm",
+        origin: "https://other.example",
+      }),
+    };
+    expect(isAllowedCsrfOrigin(safeGetReq)).toBe(true);
   });
 });

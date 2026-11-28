@@ -25,6 +25,7 @@ async function waitForServer(timeoutMs = 20000) {
 async function run() {
   const server = spawn("pnpm", ["next", "start", "-p", String(PORT), "-H", "127.0.0.1"], {
     stdio: ["ignore", "pipe", "pipe"],
+    detached: true,
     env: { ...process.env, NODE_ENV: "production" },
   });
 
@@ -44,6 +45,8 @@ async function run() {
       "/inscription",
       "/promotions",
       "/offline",
+      "/robots.txt",
+      "/sitemap.xml",
     ];
 
     for (const route of publicPages) {
@@ -82,7 +85,20 @@ async function run() {
       }
     }
 
-    // 3. Real PostgreSQL catalog & experiences APIs
+    // 3. Cross-site CSRF mutation MUST be rejected (403)
+    const csrfRes = await fetch(`${BASE_URL}/api/cart`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: "https://evil-attacker.example",
+      },
+      body: JSON.stringify({ variantId: "test", quantity: 1 }),
+    });
+    if (csrfRes.status !== 403) {
+      throw new Error(`Expected 403 CSRF rejection, got ${csrfRes.status}`);
+    }
+
+    // 4. Real PostgreSQL catalog & experiences APIs
     const searchRes = await fetch(`${BASE_URL}/api/search?q=Nike`);
     const searchJson = await searchRes.json();
     const searchList = Array.isArray(searchJson.results) ? searchJson.results : [];
@@ -102,11 +118,17 @@ async function run() {
         `PostgreSQL search (${searchList.length}) & outfits (${outfitsJson.items.length}) verified.`
     );
   } finally {
-    server.kill("SIGTERM");
+    try {
+      if (server.pid) process.kill(-server.pid, "SIGTERM");
+    } catch {
+      server.kill("SIGTERM");
+    }
   }
 }
 
-run().catch((err) => {
-  console.error("E2E_SMOKE_FAIL:", err);
-  process.exit(1);
-});
+run()
+  .then(() => process.exit(0))
+  .catch((err) => {
+    console.error("E2E_SMOKE_FAIL:", err);
+    process.exit(1);
+  });

@@ -125,8 +125,8 @@ ZAPATA Shop est conçu comme un monolithe modulaire **Next.js (App Router) + Typ
 | **Phase 7** | Administration complète & RBAC | Phase 2–6 | Validée (100 %) |
 | **Phase 8** | Livraison, suivi & carte Leaflet/OSM | Phase 5 & 7 | Validée |
 | **Phase 9** | Outfit Builder, Styliste IA, Tinder du style, Fidélité & Parrainage | Phase 4–6 | Validée (100 %) |
-| **Phase 10** | Qualité, Performance, Accessibilité WCAG 2.2 AA & Sécurité | Phases 1–9 | Validée |
-| **Phase 11** | Documentation finale & Préparation déploiement | Phase 10 | Prochaine étape |
+| **Phase 10** | Qualité, Performance, Accessibilité WCAG 2.2 AA & Sécurité | Phases 1–9 | Validée (100 %) |
+| **Phase 11** | Documentation finale & Préparation déploiement | Phase 10 | Validée |
 
 ---
 

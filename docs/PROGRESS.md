@@ -1,8 +1,8 @@
 # ZAPATA SHOP — SUIVI DE PROGRESSION
 
 **Dernière mise à jour :** 28 novembre 2026  
-**Phase actuelle :** Prêt pour Phase 11 — Documentation et déploiement  
-**Dernière phase validée :** Phase 10 — Qualité, performance, accessibilité et sécurité
+**Phase actuelle :** Projet complet — Phases 0 à 11 validées (prêt pour configuration secrets & déploiement autorisé)  
+**Dernière phase validée :** Phase 11 — Documentation et déploiement
 
 ---
 
@@ -40,24 +40,26 @@
   - **Styliste IA** (`/styliste-ia`, `AiStylistClient.tsx`, `/api/experiences/stylist`) : comprend occasion, style, palette, budget max XAF et pointure/taille, propose des tenues composées exclusivement de pièces disponibles en stock avec prix exacts et explication transparente ; respecte le fournisseur IA configuré dans `StoreSettings`.
   - **Tinder du style** (`/style-swipe`, `StyleSwipeClient.tsx`, `/api/experiences/swipe`) : deck interactif par swipe Framer Motion (Passer / J'aime), enregistrement direct en favoris PostgreSQL, détection en direct des préférences et recommandations sur-mesure issues du stock réel.
   - **Fidélité & Parrainage anti-abus** (`/fidelite`, `LoyaltyReferralClient.tsx`, `src/services/loyalty.ts`, `/api/loyalty/*`, `/api/referrals/apply`, `/inscription?parrain=...`) : points par achat confirmé calculés serveur avec idempotence stricte (`referenceKey` unique déclenché aussi par webhook signé `CAPTURED`), niveaux Bronze / Argent / Or, accès anticipé, cadeau anniversaire annuel, échange atomique de points contre vrai code promo XAF usage unique, lien d'inscription parrain `/inscription?parrain=CODE`, partage WhatsApp et protection anti-abus.
-- [x] **Phase 10 — Qualité, performance, accessibilité et sécurité** *(VALIDÉE)*
-  - **Sécurité applicative durcie** : en-têtes HTTP complets (`Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`, `poweredByHeader: false`) dans `next.config.ts` ; rate limiting serveur réel (`src/lib/security/rate-limit.ts` avec `429` + `Retry-After`) sur `/api/auth/register`, `/api/auth/forgot-password`, `/api/bot/chat`, `/api/orders`, `/api/search/image` ; protection edge middleware ajoutée sur `/fidelite/:path*` (307 immédiat).
-  - **Audit automatisé Sécurité & WCAG 2.2 AA** (`tests/unit/phase10-security-a11y.test.ts` + `docs/security.md`) : 100 % des routes `/api/admin/*` protégées `requirePermission(...)`, 0 `$queryRawUnsafe`, 0 `dangerouslySetInnerHTML`, 0 `eval()`, 0 secret versionné, repères WCAG (`lang="fr"`, skip-link `#main-content`, `<main>`, labels forcés sur `Input`, cibles 44 px, `prefers-reduced-motion`).
-  - **Test E2E HTTP réel en mode production** (`scripts/e2e-smoke.mjs` sur `next start` + PostgreSQL) : **11 pages publiques `200` + CSP/HSTS/nosniff/XFO**, **4 pages protégées (`/admin`, `/livreur`, `/fidelite`, `/compte`) bloquées `307`**, **4 APIs protégées `401`**, recherche PostgreSQL (`Nike`) et Outfit Builder vérifiés en conditions réelles.
-  - **Transparence vérifiée** : Lighthouse/Playwright headless Chromium *non exécutés* dans le sandbox hors-ligne (documenté explicitement dans `docs/security.md` — aucun score inventé).
-  - Vérifications exécutées : `pnpm test` (**22 fichiers, 72/72 tests**), `pnpm typecheck` (0 erreur), `pnpm lint` (0 erreur), `pnpm build` (**70/70 pages**, 23,1 s), `node scripts/e2e-smoke.mjs` (**PASS**).
-- [ ] **Phase 11 — Documentation et déploiement** *(Prochaine étape)*
+- [x] **Phase 10 — Qualité, performance, accessibilité et sécurité** *(VALIDÉE À 100 %)*
+  - **Sécurité applicative durcie** : en-têtes HTTP complets (`Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`, `poweredByHeader: false`) dans `next.config.ts` ; protection CSRF `Origin`/`Host` (`src/lib/security/csrf.ts`) dans le middleware edge sur `/api/*` hors webhooks signés (`403` vérifié en E2E) ; rate limiting serveur réel (`src/lib/security/rate-limit.ts` avec `429` + `Retry-After`) sur `/api/auth/register`, `/api/auth/forgot-password`, `/api/auth/reset-password`, `/api/bot/chat`, `/api/orders`, `/api/search/image` ; protection edge middleware sur `/fidelite/:path*` (`307`).
+  - **SEO & Accessibilité WCAG 2.2 AA** : `src/app/robots.ts` et `src/app/sitemap.ts` ajoutés (vérifiés HTTP `200`), audit automatisé dans `tests/unit/phase10-security-a11y.test.ts` + `docs/security.md`.
+- [x] **Phase 11 — Documentation et déploiement** *(VALIDÉE)*
+  - Suite documentaire complète créée et vérifiée : `README.md`, `docs/PLAN.md`, `docs/PROGRESS.md`, `docs/AUDIT.md`, `docs/design-system.md`, `docs/architecture.md`, `docs/database.md` (avec procédures `pg_dump`/`pg_restore`), `docs/security.md`, `docs/ENVIRONMENT.md`, `docs/deployment.md` (environnements Dev/Test/Prod, secrets, migrations, monitoring, sauvegardes, rollback), `docs/risks.md`, et `.env.example` exhaustif sans aucun secret.
+  - Script de pré-vérification déploiement ajouté (`scripts/predeploy-check.mjs`, commande `pnpm predeploy:check`) + script E2E HTTP production (`pnpm e2e:smoke`).
+  - Aucun déploiement en production lancé sans autorisation explicite du propriétaire.
 
 ---
 
-## Dépendances externes manquantes (non bloquantes en Sandbox/déterministe, requises pour Production live)
+## Dépendances externes manquantes (prérequis pour mise en production commerciale live)
 
 - Clés API paiements live : `ORANGE_MONEY_MERCHANT_KEY`, `MTN_MOMO_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `PAYMENT_WEBHOOK_SECRET`.
-- Clé IA live pour enrichissement rédactionnel du Bot ZAPATA / Styliste IA : `GEMINI_API_KEY` ou `OPENAI_API_KEY` (les deux fonctionnent déjà en mode déterministe ancré PostgreSQL sans clé).
-- Numéro WhatsApp officiel configuré en base (`StoreSettings.whatsappNumber`) ou via `NEXT_PUBLIC_WHATSAPP_NUMBER`.
+- Clé IA live optionnelle : `GEMINI_API_KEY` ou `OPENAI_API_KEY`.
+- Numéro WhatsApp officiel (`StoreSettings.whatsappNumber` ou `NEXT_PUBLIC_WHATSAPP_NUMBER`).
+- Tarification XAF réelle et stocks réels des 10 articles propriétaires `/articles/1.jpg`–`10.jpg` à publier via `/admin`.
+- Exécution des audits Lighthouse et Playwright Chromium headless en environnement de pré-production (non disponibles dans le sandbox hors-ligne).
 
 ---
 
 ## Prochaine action exacte
 
-Démarrer la **Phase 11 — Documentation finale et préparation au déploiement** : rédaction complète de `README.md`, `docs/architecture.md`, `docs/database.md`, `docs/deployment.md`, `docs/ENVIRONMENT.md`, guide administrateur, vérification `.env.example`, script de vérification pré-déploiement, checklist de mise en production et synchronisation finale sur GitHub.
+Suivre [docs/deployment.md](./deployment.md) dès réception des clés de production et de l'autorisation explicite de déploiement.
