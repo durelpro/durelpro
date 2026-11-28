@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth";
 import { resolveCartIdentity } from "@/lib/cart-cookie";
 import { createOrderSchema } from "@/lib/validation/phase5";
+import { attachGuestOrderAccessCookie } from "@/lib/security/order-access";
 import {
   buildRateLimitHeaders,
   checkRateLimit,
@@ -60,7 +61,14 @@ export async function POST(request: Request) {
 
     const { identity } = await resolveCartIdentity(false);
     const result = await createOrderFromCart(identity, parsed.data);
-    return NextResponse.json(result, { status: 201 });
+    const response = NextResponse.json(result, { status: 201 });
+    if (!identity.userId) {
+      await attachGuestOrderAccessCookie(
+        response.headers,
+        result.order.orderNumber
+      );
+    }
+    return response;
   } catch (error) {
     if (error instanceof CartStockError) {
       return NextResponse.json({ error: error.message }, { status: 409 });

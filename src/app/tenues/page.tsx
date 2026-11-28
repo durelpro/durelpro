@@ -21,9 +21,9 @@ export default async function TenuesPage({
   ]);
   const initialSharedIds = ids
     ? ids
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean)
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean)
     : [];
 
   return (

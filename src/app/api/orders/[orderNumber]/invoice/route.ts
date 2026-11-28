@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth";
-import { hasPermission } from "@/lib/auth/rbac";
+import { canAccessOrder } from "@/lib/security/order-access";
 import { formatPrice } from "@/lib/currency";
 import { getOrderByNumber } from "@/services/orders";
 
@@ -9,7 +9,8 @@ function escapeHtml(text: string): string {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 export async function GET(
@@ -22,15 +23,14 @@ export async function GET(
     return NextResponse.json({ error: "Facture introuvable." }, { status: 404 });
   }
 
-  if (order.userId) {
-    const ctx = await requireAuth();
-    const allowed =
-      ctx &&
-      (ctx.userId === order.userId ||
-        hasPermission(ctx.role, "orders:read_all"));
-    if (!allowed) {
-      return NextResponse.json({ error: "Accès refusé." }, { status: 403 });
-    }
+  const authCtx = await requireAuth();
+  const allowed = await canAccessOrder({
+    order,
+    authCtx,
+    mode: "read",
+  });
+  if (!allowed) {
+    return NextResponse.json({ error: "Accès refusé." }, { status: 403 });
   }
 
   const latestPayment = order.payments[0];
@@ -113,12 +113,15 @@ export async function GET(
 </body>
 </html>`;
 
+  const safeFileOrderNum = order.orderNumber.replace(/[^A-Z0-9-]/gi, "");
   return new NextResponse(html, {
     status: 200,
     headers: {
       "Content-Type": "text/html; charset=utf-8",
-      "Content-Disposition": `inline; filename="facture-${order.orderNumber}.html"`,
+      "Content-Disposition": `inline; filename="facture-${safeFileOrderNum}.html"`,
       "X-Content-Type-Options": "nosniff",
+      "Cache-Control": "private, no-store, max-age=0",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
     },
   });
 }

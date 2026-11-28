@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth";
-import { hasPermission } from "@/lib/auth/rbac";
+import { canAccessOrder } from "@/lib/security/order-access";
 import { getOrderByNumber } from "@/services/orders";
 
 export async function GET(
@@ -17,18 +17,18 @@ export async function GET(
       );
     }
 
-    if (order.userId) {
-      const ctx = await requireAuth();
-      const canView =
-        ctx &&
-        (ctx.userId === order.userId ||
-          hasPermission(ctx.role, "orders:read_all"));
-      if (!canView) {
-        return NextResponse.json(
-          { error: "Accès refusé à cette commande." },
-          { status: 403 }
-        );
-      }
+    const authCtx = await requireAuth();
+    const allowed = await canAccessOrder({
+      order,
+      authCtx,
+      mode: "read",
+    });
+
+    if (!allowed) {
+      return NextResponse.json(
+        { error: "Accès refusé à cette commande." },
+        { status: 403 }
+      );
     }
 
     return NextResponse.json({ order }, { status: 200 });

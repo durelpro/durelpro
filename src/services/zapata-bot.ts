@@ -191,6 +191,21 @@ export async function handleZapataBotMessage(params: {
       })
     : null;
 
+  // Empêcher l'injection IDOR dans la conversation d'un autre utilisateur ou d'une autre session invité
+  if (conversation) {
+    const ownedByUser = Boolean(
+      params.userId && conversation.userId && conversation.userId === params.userId
+    );
+    const ownedByGuest = Boolean(
+      !conversation.userId &&
+        params.guestSessionId &&
+        conversation.guestSessionId === params.guestSessionId
+    );
+    if (!ownedByUser && !ownedByGuest) {
+      conversation = null;
+    }
+  }
+
   if (!conversation) {
     conversation = await prisma.conversation.create({
       data: {
@@ -258,8 +273,15 @@ export async function handleZapataBotMessage(params: {
         reply = `Je n'ai trouvé aucune commande portant le numéro ${detectedOrderNumber} dans notre base. Vérifiez l'orthographe ou contactez notre équipe via WhatsApp.`;
         needsWhatsApp = true;
       } else {
-        const pay = order.payments[0];
-        reply = `Commande ${order.orderNumber} : statut actuel « ${order.status} » · livraison « ${order.delivery?.status ?? "en attente"} » · montant total ${formatPrice(order.totalXaf, "XAF", "fr")} (paiement ${pay?.provider ?? "N/A"} / ${pay?.status ?? "PENDING"}${pay?.mode === "SANDBOX" ? " — mode Sandbox" : ""}).`;
+        const isOrderOwner = Boolean(
+          params.userId && order.userId && order.userId === params.userId
+        );
+        if (isOrderOwner) {
+          const pay = order.payments[0];
+          reply = `Commande ${order.orderNumber} : statut actuel « ${order.status} » · livraison « ${order.delivery?.status ?? "en attente"} » · montant total ${formatPrice(order.totalXaf, "XAF", "fr")} (paiement ${pay?.provider ?? "N/A"} / ${pay?.status ?? "PENDING"}${pay?.mode === "SANDBOX" ? " — mode Sandbox" : ""}).`;
+        } else {
+          reply = `Commande ${order.orderNumber} : statut actuel « ${order.status} » · livraison « ${order.delivery?.status ?? "en attente"} ». Connectez-vous à votre espace Compte pour consulter le récapitulatif financier et la facture.`;
+        }
       }
     } else {
       reply =

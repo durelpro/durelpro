@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { requireAuth } from "@/lib/auth";
+import {
+  buildRateLimitHeaders,
+  checkRateLimit,
+  getClientIp,
+} from "@/lib/security/rate-limit";
 import { createReviewSchema } from "@/lib/validation/phase4";
 
 export async function GET(
@@ -50,6 +55,18 @@ export async function POST(
   request: Request,
   context: { params: Promise<{ slug: string }> }
 ) {
+  const rl = checkRateLimit({
+    key: `review:${getClientIp(request)}`,
+    limit: 10,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Trop d'avis soumis en peu de temps. Réessayez plus tard." },
+      { status: 429, headers: buildRateLimitHeaders(rl) }
+    );
+  }
+
   const ctx = await requireAuth();
   if (!ctx) {
     return NextResponse.json(

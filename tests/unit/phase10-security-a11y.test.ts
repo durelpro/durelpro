@@ -3,10 +3,15 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { isAllowedCsrfOrigin } from "@/lib/security/csrf";
 import {
+  decodeSignedGuestOrders,
+  encodeSignedGuestOrders,
+} from "@/lib/security/order-access";
+import {
   buildRateLimitHeaders,
   checkRateLimit,
   resetRateLimitStoreForTests,
 } from "@/lib/security/rate-limit";
+import { sanitizeSafeRedirectPath } from "@/lib/security/redirect";
 
 function walkFiles(dir: string, acc: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {
@@ -117,5 +122,25 @@ describe("Phase 10 — Security Hardening, Rate Limiting & WCAG 2.2 AA Static Au
       }),
     };
     expect(isAllowedCsrfOrigin(safeGetReq)).toBe(true);
+  });
+
+  it("signs guest order cookies with tamper-proof HMAC and rejects open redirects", () => {
+    const token = encodeSignedGuestOrders(["ZPT-20261128-ABC123"]);
+    expect(decodeSignedGuestOrders(token)).toEqual(["ZPT-20261128-ABC123"]);
+
+    // Tampered payload or forged signature must yield empty array
+    const [payload, sig] = token.split(".");
+    const forgedPayload = Buffer.from(JSON.stringify(["ZPT-20261128-STOLEN"])).toString("base64url");
+    expect(decodeSignedGuestOrders(`${forgedPayload}.${sig}`)).toEqual([]);
+    expect(decodeSignedGuestOrders(`${payload}.invalidsig`)).toEqual([]);
+    expect(decodeSignedGuestOrders("plain-unverified")).toEqual([]);
+
+    // Open redirect prevention
+    expect(sanitizeSafeRedirectPath("/admin")).toBe("/admin");
+    expect(sanitizeSafeRedirectPath("/commandes/ZPT-1")).toBe("/commandes/ZPT-1");
+    expect(sanitizeSafeRedirectPath("https://evil.example")).toBe("/compte");
+    expect(sanitizeSafeRedirectPath("//evil.example")).toBe("/compte");
+    expect(sanitizeSafeRedirectPath("/\\evil.example")).toBe("/compte");
+    expect(sanitizeSafeRedirectPath("javascript:alert(1)")).toBe("/compte");
   });
 });

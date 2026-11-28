@@ -2,6 +2,7 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@/lib/db/prisma";
 import { loginSchema } from "@/lib/validation/auth";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 import { authEdgeConfig } from "./edge.config";
 import { verifyPassword } from "./password";
 import { hasPermission, isAppRoleCode, type AppRoleCode, type Permission } from "./rbac";
@@ -18,6 +19,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       async authorize(credentials) {
         const parsed = loginSchema.safeParse(credentials);
         if (!parsed.success) {
+          return null;
+        }
+
+        const rl = checkRateLimit({
+          key: `login:${parsed.data.email}`,
+          limit: 10,
+          windowMs: 15 * 60 * 1000,
+        });
+        if (!rl.allowed) {
           return null;
         }
 

@@ -39,8 +39,10 @@ describe("Phase 6 PostgreSQL integration (Multi-criteria Search, Visual Search &
   });
 
   it("answers product, delivery, outfit, and special-request queries strictly grounded in PostgreSQL and persists conversation", async () => {
+    const guestSessionId = `guest-session-${Date.now()}`;
     const deliveryRes = await handleZapataBotMessage({
       message: "Quels sont vos frais de livraison à Douala et en Europe ?",
+      guestSessionId,
       currentPath: "/",
     });
     createdConversationIds.push(deliveryRes.conversationId);
@@ -50,6 +52,7 @@ describe("Phase 6 PostgreSQL integration (Multi-criteria Search, Visual Search &
 
     const outfitRes = await handleZapataBotMessage({
       message: "Propose-moi une tenue élégante pour une soirée",
+      guestSessionId,
       conversationId: deliveryRes.conversationId,
       currentPath: "/catalogue",
     });
@@ -58,11 +61,22 @@ describe("Phase 6 PostgreSQL integration (Multi-criteria Search, Visual Search &
 
     const specialRes = await handleZapataBotMessage({
       message: "Je souhaite commander du sur-mesure pour un mariage, parler à un conseiller",
+      guestSessionId,
       conversationId: deliveryRes.conversationId,
       currentPath: "/catalogue",
     });
     expect(specialRes.intent).toBe("SPECIAL_REQUEST");
     expect(specialRes.whatsappEscalation.recommended).toBe(true);
+
+    // Anti-IDOR check: a different guest session MUST NOT inject into deliveryRes.conversationId
+    const intruderRes = await handleZapataBotMessage({
+      message: "Tentative d'accès à une autre conversation",
+      guestSessionId: `other-guest-${Date.now()}`,
+      conversationId: deliveryRes.conversationId,
+      currentPath: "/",
+    });
+    createdConversationIds.push(intruderRes.conversationId);
+    expect(intruderRes.conversationId).not.toBe(deliveryRes.conversationId);
 
     // Verify conversation and all user/bot messages were persisted in PostgreSQL
     const conv = await prisma.conversation.findUnique({
@@ -71,6 +85,6 @@ describe("Phase 6 PostgreSQL integration (Multi-criteria Search, Visual Search &
     });
     expect(conv).not.toBeNull();
     expect(conv?.escalatedWhatsApp).toBe(true);
-    expect(conv?.messages.length).toBe(6); // 3 user + 3 bot messages
+    expect(conv?.messages.length).toBe(6); // 3 user + 3 bot messages (intruder isolated)
   });
 });

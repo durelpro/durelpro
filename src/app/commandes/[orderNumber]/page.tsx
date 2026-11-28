@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle } from "lucide-react";
-import { auth } from "@/lib/auth";
+import { AlertTriangle, Lock } from "lucide-react";
+import { requireAuth } from "@/lib/auth";
+import { canAccessOrder } from "@/lib/security/order-access";
 import { getOrderByNumber } from "@/services/orders";
 import { getOrderTrackingDetails } from "@/services/delivery";
 import { formatPrice } from "@/lib/currency";
@@ -16,18 +17,63 @@ export default async function OrderDetailPage(props: {
   params: Promise<{ orderNumber: string }>;
 }) {
   const { orderNumber } = await props.params;
-  const [order, session] = await Promise.all([
+  const [order, authCtx] = await Promise.all([
     getOrderByNumber(orderNumber),
-    auth(),
+    requireAuth(),
   ]);
 
   if (!order) {
     notFound();
   }
 
+  const allowed = await canAccessOrder({
+    order,
+    authCtx,
+    mode: "read",
+  });
+
+  if (!allowed) {
+    return (
+      <div className="mx-auto max-w-lg px-4 py-16 sm:px-6">
+        <Card variant="luxury">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-xl">
+              <Lock className="h-5 w-5 text-[var(--color-gold-text)]" />
+              Accès protégé à cette commande
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4 text-sm text-[var(--color-fg-muted)]">
+            <p>
+              Pour protéger vos données personnelles (téléphone, adresse et facture),
+              le détail complet de la commande{" "}
+              <span className="font-mono text-[var(--color-fg)]">
+                {order.orderNumber}
+              </span>{" "}
+              est réservé à son propriétaire authentifié.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Link
+                href={`/connexion?callbackUrl=${encodeURIComponent(`/commandes/${order.orderNumber}`)}`}
+                className="rounded-lg bg-[var(--color-gold)] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#0A0A0A]"
+              >
+                Se connecter
+              </Link>
+              <Link
+                href={`/suivi?commande=${encodeURIComponent(order.orderNumber)}`}
+                className="rounded-lg border border-[var(--color-border-strong)] px-4 py-2 text-xs font-medium text-[var(--color-fg)]"
+              >
+                Suivi public par étapes →
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   const tracking = await getOrderTrackingDetails(
     order.orderNumber,
-    session?.user?.id ?? null
+    authCtx?.userId ?? null
   );
 
   const latestPayment = order.payments[0];

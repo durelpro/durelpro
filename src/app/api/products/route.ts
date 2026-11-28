@@ -10,14 +10,21 @@ export async function GET(request: Request) {
     const categorySlug = searchParams.get("categorie") ?? undefined;
     const search = searchParams.get("q") ?? undefined;
     const statusParam = searchParams.get("status");
-
-    let status: ProductStatus | "ALL" = "ALL";
-    if (
-      statusParam === ProductStatus.ACTIVE ||
+    const wantsNonActive =
+      statusParam === "ALL" ||
       statusParam === ProductStatus.DRAFT ||
-      statusParam === ProductStatus.ARCHIVED
-    ) {
-      status = statusParam;
+      statusParam === ProductStatus.ARCHIVED;
+
+    let status: ProductStatus | "ALL" = ProductStatus.ACTIVE;
+    if (wantsNonActive) {
+      const perm = await requirePermission("admin:access");
+      if (!perm.ok) {
+        return NextResponse.json({ error: perm.error }, { status: perm.status });
+      }
+      status =
+        statusParam === "ALL"
+          ? "ALL"
+          : (statusParam as ProductStatus);
     }
 
     const products = await listProducts({ categorySlug, search, status });

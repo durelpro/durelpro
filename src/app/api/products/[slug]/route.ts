@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { ProductStatus } from "@prisma/client";
+import { requirePermission } from "@/lib/auth";
 import { getProductBySlug } from "@/services/catalog";
 
 export async function GET(
@@ -14,6 +16,17 @@ export async function GET(
         { status: 404 }
       );
     }
+
+    if (product.status !== ProductStatus.ACTIVE) {
+      const perm = await requirePermission("admin:access");
+      if (!perm.ok) {
+        return NextResponse.json(
+          { error: "Produit introuvable." },
+          { status: 404 }
+        );
+      }
+    }
+
     return NextResponse.json({ product }, { status: 200 });
   } catch (error) {
     console.error("GET /api/products/[slug] error:", error);

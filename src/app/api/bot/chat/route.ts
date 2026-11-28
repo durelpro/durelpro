@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
-import { resolveCartIdentity } from "@/lib/cart-cookie";
+import {
+  attachGuestCartCookie,
+  resolveCartIdentity,
+} from "@/lib/cart-cookie";
 import { botChatSchema } from "@/lib/validation/phase6";
 import {
   buildRateLimitHeaders,
@@ -31,7 +34,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { identity } = await resolveCartIdentity(false);
+    const { identity, newGuestSessionId } = await resolveCartIdentity(true);
     const result = await handleZapataBotMessage({
       message: parsed.data.message,
       userId: identity.userId,
@@ -41,7 +44,9 @@ export async function POST(request: Request) {
       productSlug: parsed.data.productSlug,
     });
 
-    return NextResponse.json(result, { status: 200 });
+    const response = NextResponse.json(result, { status: 200 });
+    attachGuestCartCookie(response.headers, newGuestSessionId);
+    return response;
   } catch (error) {
     console.error("POST /api/bot/chat error:", error);
     return NextResponse.json(

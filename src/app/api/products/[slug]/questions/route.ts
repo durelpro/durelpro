@@ -2,6 +2,11 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { requireAuth, requirePermission } from "@/lib/auth";
 import {
+  buildRateLimitHeaders,
+  checkRateLimit,
+  getClientIp,
+} from "@/lib/security/rate-limit";
+import {
   answerQuestionSchema,
   createQuestionSchema,
 } from "@/lib/validation/phase4";
@@ -51,6 +56,18 @@ export async function POST(
   request: Request,
   context: { params: Promise<{ slug: string }> }
 ) {
+  const rl = checkRateLimit({
+    key: `question:${getClientIp(request)}`,
+    limit: 10,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Trop de questions envoyées. Patientez quelques minutes." },
+      { status: 429, headers: buildRateLimitHeaders(rl) }
+    );
+  }
+
   try {
     const { slug } = await context.params;
     const product = await prisma.product.findUnique({
@@ -120,13 +137,25 @@ export async function POST(
   }
 }
 
-export async function PATCH(request: Request) {
+export async function PATCH(
+  request: Request,
+  context: { params: Promise<{ slug: string }> }
+) {
   const perm = await requirePermission("admin:access");
   if (!perm.ok) {
     return NextResponse.json({ error: perm.error }, { status: perm.status });
   }
 
   try {
+    const { slug } = await context.params;
+    const product = await prisma.product.findUnique({
+      where: { slug },
+      select: { id: true },
+    });
+    if (!product) {
+      return NextResponse.json({ error: "Produit introuvable." }, { status: 404 });
+    }
+
     const body: unknown = await request.json();
     const parsed = answerQuestionSchema.safeParse(body);
     if (!parsed.success) {
@@ -136,12 +165,34 @@ export async function PATCH(request: Request) {
       );
     }
 
-    const updated = await prisma.productQuestion.update({
-      where: { id: parsed.data.questionId },
-      data: {
-        answer: parsed.data.answer,
-        answeredAt: new Date(),
-      },
+    const existing = await prisma.productQuestion.findFirst({
+      where: { id: parsed.data.questionId, productId: product.id },
+    });
+    if (!existing) {
+      return NextResponse.json(
+        { error: "Question introuvable pour ce produit." },
+        { status: 404 }
+      );
+    }
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const q = await tx.productQuestion.update({
+        where: { id: existing.id },
+        data: {
+          answer: parsed.data.answer,
+          answeredAt: new Date(),
+        },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorId: perm.context.userId,
+          action: "PRODUCT_QUESTION_ANSWERED",
+          entity: "ProductQuestion",
+          entityId: q.id,
+          metadata: { productId: product.id },
+        },
+      });
+      return q;
     });
 
     return NextResponse.json({ question: updated }, { status: 200 });
