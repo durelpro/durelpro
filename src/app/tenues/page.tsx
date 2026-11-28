@@ -10,8 +10,21 @@ export const metadata = {
     "Composez votre tenue complète (Haut, Bas, Chaussures, Accessoires, Parfums, Bijoux) avec vérification réelle des stocks et prix XAF.",
 };
 
-export default async function TenuesPage() {
-  const items = await getOutfitBuilderCatalog();
+export default async function TenuesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ ids?: string }>;
+}) {
+  const [{ ids }, items] = await Promise.all([
+    searchParams,
+    getOutfitBuilderCatalog(),
+  ]);
+  const initialSharedIds = ids
+    ? ids
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : [];
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-10">
@@ -44,7 +57,11 @@ export default async function TenuesPage() {
         </div>
       </div>
 
-      <OutfitBuilderClient slots={OUTFIT_SLOTS} items={items} />
+      <OutfitBuilderClient
+        slots={OUTFIT_SLOTS}
+        items={items}
+        initialSharedIds={initialSharedIds}
+      />
     </div>
   );
 }

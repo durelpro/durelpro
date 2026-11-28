@@ -124,9 +124,9 @@ ZAPATA Shop est conçu comme un monolithe modulaire **Next.js (App Router) + Typ
 | **Phase 6** | Recherche avancée, IA & Bot ZAPATA + WhatsApp | Phase 2 & 4 (+ clé IA & n° WhatsApp pour live) | Validée |
 | **Phase 7** | Administration complète & RBAC | Phase 2–6 | Validée (100 %) |
 | **Phase 8** | Livraison, suivi & carte Leaflet/OSM | Phase 5 & 7 | Validée |
-| **Phase 9** | Outfit Builder, Styliste IA, Tinder du style, Fidélité & Parrainage | Phase 4–6 | Validée |
-| **Phase 10** | Qualité, Performance, Accessibilité WCAG 2.2 AA & Sécurité | Phases 1–9 | Prochaine étape |
-| **Phase 11** | Documentation finale & Préparation déploiement | Phase 10 | Planifiée |
+| **Phase 9** | Outfit Builder, Styliste IA, Tinder du style, Fidélité & Parrainage | Phase 4–6 | Validée (100 %) |
+| **Phase 10** | Qualité, Performance, Accessibilité WCAG 2.2 AA & Sécurité | Phases 1–9 | Validée |
+| **Phase 11** | Documentation finale & Préparation déploiement | Phase 10 | Prochaine étape |
 
 ---
 

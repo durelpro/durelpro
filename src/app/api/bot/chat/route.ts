@@ -1,9 +1,26 @@
 import { NextResponse } from "next/server";
 import { resolveCartIdentity } from "@/lib/cart-cookie";
 import { botChatSchema } from "@/lib/validation/phase6";
+import {
+  buildRateLimitHeaders,
+  checkRateLimit,
+  getClientIp,
+} from "@/lib/security/rate-limit";
 import { handleZapataBotMessage } from "@/services/zapata-bot";
 
 export async function POST(request: Request) {
+  const rl = checkRateLimit({
+    key: `bot:${getClientIp(request)}`,
+    limit: 30,
+    windowMs: 5 * 60 * 1000,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Trop de messages envoyés au Bot ZAPATA. Réessayez dans un instant." },
+      { status: 429, headers: buildRateLimitHeaders(rl) }
+    );
+  }
+
   try {
     const body: unknown = await request.json();
     const parsed = botChatSchema.safeParse(body);

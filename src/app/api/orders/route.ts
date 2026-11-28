@@ -2,6 +2,11 @@ import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth";
 import { resolveCartIdentity } from "@/lib/cart-cookie";
 import { createOrderSchema } from "@/lib/validation/phase5";
+import {
+  buildRateLimitHeaders,
+  checkRateLimit,
+  getClientIp,
+} from "@/lib/security/rate-limit";
 import { CartStockError } from "@/services/cart";
 import { createOrderFromCart, listUserOrders } from "@/services/orders";
 import { PaymentConfigurationBlockedError } from "@/services/payments";
@@ -28,6 +33,18 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const rl = checkRateLimit({
+    key: `order-create:${getClientIp(request)}`,
+    limit: 15,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Trop de créations de commande en peu de temps. Réessayez plus tard." },
+      { status: 429, headers: buildRateLimitHeaders(rl) }
+    );
+  }
+
   try {
     const body: unknown = await request.json();
     const parsed = createOrderSchema.safeParse(body);

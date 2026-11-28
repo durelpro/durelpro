@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
 import sharp from "sharp";
+import {
+  buildRateLimitHeaders,
+  checkRateLimit,
+  getClientIp,
+} from "@/lib/security/rate-limit";
 import { searchCatalogByVisualColor } from "@/services/search";
 
 export const runtime = "nodejs";
@@ -13,6 +18,18 @@ const ALLOWED_MIME = new Set([
 ]);
 
 export async function POST(request: Request) {
+  const rl = checkRateLimit({
+    key: `image-search:${getClientIp(request)}`,
+    limit: 20,
+    windowMs: 5 * 60 * 1000,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Trop d'analyses d'image consécutives. Patientez quelques instants." },
+      { status: 429, headers: buildRateLimitHeaders(rl) }
+    );
+  }
+
   try {
     const formData = await request.formData();
     const file = formData.get("image");

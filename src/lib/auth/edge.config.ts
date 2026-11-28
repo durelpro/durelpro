@@ -61,7 +61,7 @@ export const authEdgeConfig: NextAuthConfig = {
         return true;
       }
 
-      if (pathname.startsWith("/compte")) {
+      if (pathname.startsWith("/compte") || pathname.startsWith("/fidelite")) {
         return isLoggedIn;
       }
 

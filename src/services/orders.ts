@@ -8,6 +8,7 @@ import {
   PAYMENT_PROVIDER_REGISTRY,
 } from "./payments";
 import { evaluatePromotionRule } from "./promotions";
+import { awardLoyaltyForConfirmedOrder } from "./loyalty";
 import {
   calculateShippingFeeXaf,
   resolveShippingOptions,
@@ -471,7 +472,7 @@ export async function applyVerifiedPaymentWebhook(params: {
         paidAt: params.eventStatus === "CAPTURED" ? new Date() : payment.paidAt,
         providerPayload: {
           ...(typeof payment.providerPayload === "object" &&
-          payment.providerPayload !== null
+            payment.providerPayload !== null
             ? payment.providerPayload
             : {}),
           webhookEvent: params.eventStatus,
@@ -526,5 +527,12 @@ export async function applyVerifiedPaymentWebhook(params: {
     });
 
     return { payment: updatedPayment, idempotentHit: false };
-  }, TX_OPTIONS);
+  }, TX_OPTIONS).then(async (res) => {
+    if (!res.idempotentHit && params.eventStatus === "CAPTURED") {
+      await awardLoyaltyForConfirmedOrder(res.payment.orderId).catch((err) =>
+        console.error("Loyalty webhook award error:", err)
+      );
+    }
+    return res;
+  });
 }

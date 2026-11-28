@@ -1,8 +1,8 @@
 # ZAPATA SHOP — SUIVI DE PROGRESSION
 
 **Dernière mise à jour :** 28 novembre 2026  
-**Phase actuelle :** Prêt pour Phase 10 — Qualité, performance, accessibilité et sécurité  
-**Dernière phase validée :** Phase 9 — Expériences innovantes, fidélité et IA
+**Phase actuelle :** Prêt pour Phase 11 — Documentation et déploiement  
+**Dernière phase validée :** Phase 10 — Qualité, performance, accessibilité et sécurité
 
 ---
 
@@ -35,14 +35,18 @@
   - Carte interactive **Leaflet + OpenStreetMap** (`DeliveryLeafletMap.tsx`, abstraction multi-fournisseurs `src/lib/maps/providers.ts` prête pour Carto/Mapbox) avec **distinction honnête GPS** : marqueur GPS en direct uniquement si transmis volontairement par le livreur (`hasLiveGps === true`), sinon zone de référence Cameroun/Europe avec mention transparente (zéro GPS simulé).
   - Temps réel interchangeable (`src/services/realtime.ts`, flux SSE `/api/realtime/orders/[orderNumber]`) synchronisant instantanément les mises à jour admin/livreur/client.
   - Vérifications exécutées : `pnpm test` (**19 fichiers, 64/64 tests** incluant intégration PostgreSQL isolation livreur/GPS/incidents/confirmation), `pnpm typecheck` (0 erreur), `pnpm lint` (0 erreur), `pnpm build` (**62/62 pages**, 39,0 s).
-- [x] **Phase 9 — Expériences innovantes, fidélité et IA** *(VALIDÉE)*
-  - **Outfit Builder** (`/tenues`, `OutfitBuilderClient.tsx`, `/api/experiences/outfits`, `src/services/styling.ts`) : composition complète sur 6 emplacements (`Haut`, `Bas`, `Chaussures`, `Accessoires`, `Parfums`, `Bijoux`), glisser-déposer + sélection rapide, aperçu de tenue, total exact XAF, vérification des stocks réels, sauvegarde favoris, partage WhatsApp, suggestion IA et ajout global au panier.
+- [x] **Phase 9 — Expériences innovantes, fidélité et IA** *(VALIDÉE À 100 %)*
+  - **Outfit Builder** (`/tenues`, `OutfitBuilderClient.tsx`, `/api/experiences/outfits`, `src/services/styling.ts`) : composition complète sur 6 emplacements (`Haut`, `Bas`, `Chaussures`, `Accessoires`, `Parfums`, `Bijoux`), glisser-déposer + sélection rapide, aperçu de tenue, total exact XAF, vérification des stocks réels, sauvegarde favoris, lien partageable `/tenues?ids=...` + partage WhatsApp, suggestion IA et ajout global au panier.
   - **Styliste IA** (`/styliste-ia`, `AiStylistClient.tsx`, `/api/experiences/stylist`) : comprend occasion, style, palette, budget max XAF et pointure/taille, propose des tenues composées exclusivement de pièces disponibles en stock avec prix exacts et explication transparente ; respecte le fournisseur IA configuré dans `StoreSettings`.
   - **Tinder du style** (`/style-swipe`, `StyleSwipeClient.tsx`, `/api/experiences/swipe`) : deck interactif par swipe Framer Motion (Passer / J'aime), enregistrement direct en favoris PostgreSQL, détection en direct des préférences et recommandations sur-mesure issues du stock réel.
-  - **Fidélité & Parrainage anti-abus** (`/fidelite`, `LoyaltyReferralClient.tsx`, `src/services/loyalty.ts`, `/api/loyalty`, `/api/loyalty/redeem`, `/api/loyalty/birthday`, `/api/referrals/apply`) : points par achat confirmé calculés serveur avec idempotence stricte (`referenceKey` unique empêchant toute double récompense), niveaux Bronze / Argent / Or, accès anticipé, cadeau anniversaire annuel, échange atomique de points contre vrai code promo XAF usage unique, code/lien parrain unique, partage WhatsApp, interdiction d'auto-parrainage et validation parrain/filleul au 1er achat confirmé.
-  - Vérifications exécutées : `pnpm test` (**21 fichiers, 68/68 tests** incluant intégration PostgreSQL complète styling + fidélité idempotente + parrainage anti-abus), `pnpm typecheck` (0 erreur), `pnpm lint` (0 erreur), `pnpm build` (**70/70 pages**, 17,1 s).
-- [ ] **Phase 10 — Qualité, performance, accessibilité et sécurité** *(Prochaine étape)*
-- [ ] **Phase 11 — Documentation et déploiement**
+  - **Fidélité & Parrainage anti-abus** (`/fidelite`, `LoyaltyReferralClient.tsx`, `src/services/loyalty.ts`, `/api/loyalty/*`, `/api/referrals/apply`, `/inscription?parrain=...`) : points par achat confirmé calculés serveur avec idempotence stricte (`referenceKey` unique déclenché aussi par webhook signé `CAPTURED`), niveaux Bronze / Argent / Or, accès anticipé, cadeau anniversaire annuel, échange atomique de points contre vrai code promo XAF usage unique, lien d'inscription parrain `/inscription?parrain=CODE`, partage WhatsApp et protection anti-abus.
+- [x] **Phase 10 — Qualité, performance, accessibilité et sécurité** *(VALIDÉE)*
+  - **Sécurité applicative durcie** : en-têtes HTTP complets (`Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`, `poweredByHeader: false`) dans `next.config.ts` ; rate limiting serveur réel (`src/lib/security/rate-limit.ts` avec `429` + `Retry-After`) sur `/api/auth/register`, `/api/auth/forgot-password`, `/api/bot/chat`, `/api/orders`, `/api/search/image` ; protection edge middleware ajoutée sur `/fidelite/:path*` (307 immédiat).
+  - **Audit automatisé Sécurité & WCAG 2.2 AA** (`tests/unit/phase10-security-a11y.test.ts` + `docs/security.md`) : 100 % des routes `/api/admin/*` protégées `requirePermission(...)`, 0 `$queryRawUnsafe`, 0 `dangerouslySetInnerHTML`, 0 `eval()`, 0 secret versionné, repères WCAG (`lang="fr"`, skip-link `#main-content`, `<main>`, labels forcés sur `Input`, cibles 44 px, `prefers-reduced-motion`).
+  - **Test E2E HTTP réel en mode production** (`scripts/e2e-smoke.mjs` sur `next start` + PostgreSQL) : **11 pages publiques `200` + CSP/HSTS/nosniff/XFO**, **4 pages protégées (`/admin`, `/livreur`, `/fidelite`, `/compte`) bloquées `307`**, **4 APIs protégées `401`**, recherche PostgreSQL (`Nike`) et Outfit Builder vérifiés en conditions réelles.
+  - **Transparence vérifiée** : Lighthouse/Playwright headless Chromium *non exécutés* dans le sandbox hors-ligne (documenté explicitement dans `docs/security.md` — aucun score inventé).
+  - Vérifications exécutées : `pnpm test` (**22 fichiers, 72/72 tests**), `pnpm typecheck` (0 erreur), `pnpm lint` (0 erreur), `pnpm build` (**70/70 pages**, 23,1 s), `node scripts/e2e-smoke.mjs` (**PASS**).
+- [ ] **Phase 11 — Documentation et déploiement** *(Prochaine étape)*
 
 ---
 
@@ -56,4 +60,4 @@
 
 ## Prochaine action exacte
 
-Démarrer la **Phase 10 — Qualité, performance, accessibilité WCAG 2.2 AA et sécurité** : audit sécurité applicative (en-têtes CSP/HSTS/XSS/CSRF/rate-limiting), audit accessibilité WCAG 2.2 AA, revue performance bundles/images/mobile, suite complète de tests fonctionnels/E2E et rapport d'audit `/docs/security.md`.
+Démarrer la **Phase 11 — Documentation finale et préparation au déploiement** : rédaction complète de `README.md`, `docs/architecture.md`, `docs/database.md`, `docs/deployment.md`, `docs/ENVIRONMENT.md`, guide administrateur, vérification `.env.example`, script de vérification pré-déploiement, checklist de mise en production et synchronisation finale sur GitHub.

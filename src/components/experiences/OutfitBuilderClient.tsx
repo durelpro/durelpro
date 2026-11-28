@@ -22,13 +22,26 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 interface OutfitBuilderClientProps {
   slots: ReadonlyArray<{ key: OutfitSlotKey; labelFr: string }>;
   items: StylingCatalogItem[];
+  initialSharedIds?: string[];
 }
 
-export function OutfitBuilderClient({ slots, items }: OutfitBuilderClientProps) {
+export function OutfitBuilderClient({
+  slots,
+  items,
+  initialSharedIds = [],
+}: OutfitBuilderClientProps) {
   const [activeSlot, setActiveSlot] = React.useState<OutfitSlotKey>("shoes");
   const [selectedBySlot, setSelectedBySlot] = React.useState<
     Partial<Record<OutfitSlotKey, StylingCatalogItem>>
   >(() => {
+    if (initialSharedIds.length > 0) {
+      const shared: Partial<Record<OutfitSlotKey, StylingCatalogItem>> = {};
+      for (const id of initialSharedIds) {
+        const found = items.find((i) => i.id === id);
+        if (found) shared[found.slot] = found;
+      }
+      if (Object.keys(shared).length > 0) return shared;
+    }
     const firstShoe = items.find(
       (i) => i.slot === "shoes" && i.totalAvailableStock > 0
     );
@@ -137,6 +150,11 @@ export function OutfitBuilderClient({ slots, items }: OutfitBuilderClientProps) 
   }
 
   function handleShareWhatsApp() {
+    const shareIds = selectedList.map((i) => i.id).join(",");
+    const shareUrl =
+      typeof window !== "undefined"
+        ? `${window.location.origin}/tenues?ids=${encodeURIComponent(shareIds)}`
+        : `/tenues?ids=${encodeURIComponent(shareIds)}`;
     const summary = selectedList
       .map(
         (i) => `- ${i.name} (${formatPrice(i.minPriceXaf, "XAF", "fr")})`
@@ -146,7 +164,9 @@ export function OutfitBuilderClient({ slots, items }: OutfitBuilderClientProps) 
       totalXaf,
       "XAF",
       "fr"
-    )}`;
+    )}\nVoir la tenue : ${shareUrl}`;
+    void navigator.clipboard?.writeText(shareUrl);
+    setFeedback("Lien de partage de votre tenue copié et prêt sur WhatsApp !");
     window.open(
       `https://wa.me/?text=${encodeURIComponent(text)}`,
       "_blank",

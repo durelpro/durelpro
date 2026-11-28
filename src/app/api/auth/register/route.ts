@@ -4,8 +4,26 @@ import { prisma } from "@/lib/db/prisma";
 import { hashPassword } from "@/lib/auth/password";
 import { registerSchema } from "@/lib/validation/auth";
 import { ROLE_DEFINITIONS } from "@/lib/auth/rbac";
+import {
+  buildRateLimitHeaders,
+  checkRateLimit,
+  getClientIp,
+} from "@/lib/security/rate-limit";
+import { applyReferralCode } from "@/services/loyalty";
 
 export async function POST(request: Request) {
+  const rl = checkRateLimit({
+    key: `register:${getClientIp(request)}`,
+    limit: 10,
+    windowMs: 15 * 60 * 1000,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Trop de tentatives d'inscription. Réessayez dans quelques minutes." },
+      { status: 429, headers: buildRateLimitHeaders(rl) }
+    );
+  }
+
   try {
     const body: unknown = await request.json();
     const parsed = registerSchema.safeParse(body);
@@ -20,7 +38,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { name, email, phone, password } = parsed.data;
+    const { name, email, phone, password, referralCode } = parsed.data;
 
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) {
@@ -82,7 +100,17 @@ export async function POST(request: Request) {
       return created;
     });
 
-    return NextResponse.json({ user }, { status: 201 });
+    let referralApplied = false;
+    if (referralCode && referralCode.trim().length >= 4) {
+      try {
+        await applyReferralCode(user.id, referralCode);
+        referralApplied = true;
+      } catch {
+        // Ne pas bloquer la création de compte si le code parrain est invalide/expiré
+      }
+    }
+
+    return NextResponse.json({ user, referralApplied }, { status: 201 });
   } catch (error) {
     console.error("POST /api/auth/register error:", error);
     return NextResponse.json(
