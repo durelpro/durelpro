@@ -3,8 +3,20 @@ import { requirePermission } from "@/lib/auth";
 import { createCategorySchema } from "@/lib/validation/catalog";
 import { createCategory, listCategories } from "@/services/catalog";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const { searchParams } = new URL(request.url);
+    const includeInactive = searchParams.get("all") === "true";
+
+    if (includeInactive) {
+      const perm = await requirePermission("admin:access");
+      if (!perm.ok) {
+        return NextResponse.json({ error: perm.error }, { status: perm.status });
+      }
+      const categories = await listCategories(false);
+      return NextResponse.json({ categories }, { status: 200 });
+    }
+
     const categories = await listCategories(true);
     return NextResponse.json({ categories }, { status: 200 });
   } catch (error) {

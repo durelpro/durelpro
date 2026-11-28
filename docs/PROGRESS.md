@@ -1,8 +1,8 @@
 # ZAPATA SHOP — SUIVI DE PROGRESSION
 
 **Dernière mise à jour :** 28 novembre 2026  
-**Phase actuelle :** Prêt pour Phase 7 — Administration complète  
-**Dernière phase validée :** Phase 6 — Recherche, IA et Bot ZAPATA
+**Phase actuelle :** Prêt pour Phase 8 — Livraison et suivi  
+**Dernière phase validée :** Phase 7 — Administration complète
 
 ---
 
@@ -26,9 +26,12 @@
   - Recherche vocale sur `/recherche` via Web Speech API lorsque supportée par le navigateur (`Permissions-Policy: microphone=(self)`).
   - Bot conversationnel ZAPATA (`src/services/zapata-bot.ts`, `/api/bot/chat`, widget flottant global `ZapataBotWidget.tsx` dans `layout.tsx`) : connecté 100 % aux vraies données PostgreSQL (produits, tailles/stocks par variante, promotions actives, zones/frais de livraison, suivi de commande `ZPT-...`, demandes sur-mesure/commandes spéciales, propositions de tenues, persistance `Conversation`/`Message`), zéro invention de prix/stock/statut, et couche IA générative optionnelle (`GEMINI_API_KEY` / `OPENAI_API_KEY`) avec repli déterministe fiable.
   - Escalade WhatsApp contextuelle et respectueuse de la vie privée (résumé préparé sans fuite de données personnelles non consenties, numéro administrable via `StoreSettings.whatsappNumber`).
-  - Vérifications exécutées : `pnpm test` (**15 fichiers, 55/55 tests** incluant intégration PostgreSQL recherche/bot), `pnpm typecheck` (0 erreur), `pnpm lint` (0 erreur), `pnpm build` (**50/50 pages statiques + routes dynamiques**, 13,9 s).
-- [ ] **Phase 7 — Administration complète** *(Prochaine étape)*
-- [ ] **Phase 8 — Livraison et suivi**
+- [x] **Phase 7 — Administration complète** *(VALIDÉE)*
+  - Console d'administration RBAC complète (`/admin`, `src/services/admin.ts`, `src/lib/validation/phase7.ts`, 23 routes `/api/admin/*`, `AdminWorkspace` + `AdminCatalogSection` + `AdminOrdersFinanceSection` + `AdminPeopleGovernanceSection`, lien direct depuis `/compte`).
+  - Modules 100 % connectés PostgreSQL : Tableau de bord KPI réels & alertes stock faible, CRUD Produits (avec archivage sûr si historique commande), Variantes & Prix XAF, Stocks atomiques, Images produit (`isAiGenerated`), Catégories, Commandes & changements de statut avec notification client, Paiements, Livraisons & attribution livreurs `COURIER`, Promotions, Clients/Utilisateurs & matrice des 5 rôles RBAC (protection dernier `OWNER`), Modération Avis & Réponses Q&A, Conversations Bot & Notifications, Rapports commerciaux + export CSV anti-injection de formules, Journal d'audit (`AuditLog`), et Paramètres Boutique / Devises / IA / WhatsApp / Paiements (diagnostic réel des clés env sans exposer aucun secret).
+  - Sécurité serveur stricte : chaque route `/api/admin/*` valide `requirePermission(...)` côté serveur, valide ses payloads via Zod et journalise toute action sensible dans `AuditLog`.
+  - Vérifications exécutées : `pnpm test` (**17 fichiers, 59/59 tests** incluant intégration PostgreSQL CRUD + audit + garde-fou dernier `OWNER`), `pnpm typecheck` (0 erreur), `pnpm lint` (0 erreur), `pnpm build` (**61/61 pages**, 15,4 s).
+- [ ] **Phase 8 — Livraison et suivi** *(Prochaine étape)*
 - [ ] **Phase 9 — Expériences innovantes, fidélité et IA**
 - [ ] **Phase 10 — Qualité, performance, accessibilité et sécurité**
 - [ ] **Phase 11 — Documentation et déploiement**
@@ -45,4 +48,4 @@
 
 ## Prochaine action exacte
 
-Démarrer la **Phase 7 — Administration complète** : tableau de bord exécutif KPI réels (ventes, commandes, panier moyen, stock faible), CRUD complet produits/variantes/catégories/stocks, gestion commandes & changements de statut, gestion clients/rôles RBAC, gestion promotions & paiements, modération avis/questions, suivi conversations Bot, journal d'audit et paramètres globaux boutique.
+Démarrer la **Phase 8 — Livraison et suivi** : suivi client détaillé étape par étape, espace dédié livreur (`/livreur` protégé `COURIER`), carte interactive Leaflet + OpenStreetMap (zones de livraison Cameroun, position GPS uniquement si réellement transmise — jamais simulée), confirmation de livraison, signalement d'incident et abstraction temps réel (SSE/WebSocket/Pusher/Ably).
