@@ -5,6 +5,7 @@ import { AppProviders } from "@/components/providers/AppProviders";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ServiceWorkerRegistrar } from "@/components/pwa/ServiceWorkerRegistrar";
+import { ZapataBotWidget } from "@/components/bot/ZapataBotWidget";
 
 export const metadata: Metadata = {
   title: {
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <main id="main-content" className="flex-1">
             {children}
           </main>
+          <ZapataBotWidget />
           <Footer />
         </AppProviders>
       </body>

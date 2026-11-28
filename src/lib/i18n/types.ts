@@ -12,10 +12,13 @@ export interface Dictionary {
   nav: {
     home: string;
     catalogue: string;
+    search: string;
     collections: string;
     newArrivals: string;
     trending: string;
     promotions: string;
+    wishlist: string;
+    cart: string;
     about: string;
     designSystem: string;
     account: string;

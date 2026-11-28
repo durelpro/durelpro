@@ -10,10 +10,13 @@ export const frDictionary: Dictionary = {
   nav: {
     home: "Accueil",
     catalogue: "Catalogue",
+    search: "Recherche",
     collections: "Collections",
     newArrivals: "Nouveautés",
     trending: "Tendances",
     promotions: "Promotions",
+    wishlist: "Favoris",
+    cart: "Panier",
     about: "La Maison",
     designSystem: "Identité & Design",
     account: "Compte",

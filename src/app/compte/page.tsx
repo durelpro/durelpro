@@ -3,6 +3,8 @@ import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { ROLE_DEFINITIONS } from "@/lib/auth/rbac";
 import { prisma } from "@/lib/db/prisma";
+import { formatPrice } from "@/lib/currency";
+import { listUserOrders } from "@/services/orders";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Avatar } from "@/components/ui/Avatar";
@@ -27,6 +29,7 @@ export default async function ComptePage() {
     redirect("/connexion");
   }
 
+  const orders = await listUserOrders(user.id);
   const roleMeta = ROLE_DEFINITIONS[session.user.role];
 
   return (
@@ -80,6 +83,44 @@ export default async function ComptePage() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Historique de vos commandes ({orders.length})</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {orders.length === 0 ? (
+            <p className="text-xs text-[var(--color-fg-muted)]">
+              Vous n&apos;avez pas encore passé de commande.
+            </p>
+          ) : (
+            <ul className="divide-y divide-[var(--color-border)]">
+              {orders.map((order) => (
+                <li
+                  key={order.id}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"
+                >
+                  <div>
+                    <Link
+                      href={`/commandes/${order.orderNumber}`}
+                      className="font-mono font-semibold text-[var(--color-gold-text)] hover:underline"
+                    >
+                      {order.orderNumber}
+                    </Link>
+                    <p className="text-xs text-[var(--color-fg-muted)]">
+                      {order.createdAt.toLocaleDateString("fr-FR")} ·{" "}
+                      {order.items.length} article(s) · {order.status}
+                    </p>
+                  </div>
+                  <span className="tabular-nums font-semibold text-[var(--color-fg)]">
+                    {formatPrice(order.totalXaf, "XAF", "fr")}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

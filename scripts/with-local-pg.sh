@@ -15,6 +15,10 @@ if ! pg_isready -h 127.0.0.1 -p "$PGPORT" -U zapata >/dev/null 2>&1; then
     "$PGBIN/initdb" --no-sync -D "$PGDATA_DIR" -U zapata --auth=trust --encoding=UTF8 --locale=C.UTF-8 >/dev/null
   fi
   "$PGBIN/pg_ctl" -D "$PGDATA_DIR" -l "$PGSOCK_DIR/postgres.log" -o "-F -k $PGSOCK_DIR -p $PGPORT -h 127.0.0.1" start
+  for _ in $(seq 1 20); do
+    pg_isready -h 127.0.0.1 -p "$PGPORT" -U zapata >/dev/null 2>&1 && break
+    sleep 0.25
+  done
   STARTED_BY_SCRIPT=1
 else
   STARTED_BY_SCRIPT=0

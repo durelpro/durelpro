@@ -16,7 +16,11 @@ export default async function PromotionsPage() {
     type: "PERCENTAGE" | "FIXED_XAF";
     value: number;
     minOrderXaf: number | null;
+    maxUses: number | null;
+    usedCount: number;
     endsAt: Date | null;
+    product: { name: string } | null;
+    category: { nameFr: string } | null;
   }> = [];
   let dbReachable = true;
 
@@ -39,7 +43,11 @@ export default async function PromotionsPage() {
         type: true,
         value: true,
         minOrderXaf: true,
+        maxUses: true,
+        usedCount: true,
         endsAt: true,
+        product: { select: { name: true } },
+        category: { select: { nameFr: true } },
       },
     });
   } catch {
@@ -112,9 +120,29 @@ export default async function PromotionsPage() {
               </CardHeader>
               <CardContent className="space-y-2">
                 {promo.description && <p>{promo.description}</p>}
+                {promo.product && (
+                  <p className="text-xs text-[var(--color-gold-text)]">
+                    Applicable au produit : {promo.product.name}
+                  </p>
+                )}
+                {promo.category && (
+                  <p className="text-xs text-[var(--color-gold-text)]">
+                    Applicable à la catégorie : {promo.category.nameFr}
+                  </p>
+                )}
                 {promo.minOrderXaf !== null && (
                   <p className="text-xs text-[var(--color-fg-muted)]">
                     Commande minimale : {formatPrice(promo.minOrderXaf, "XAF", "fr")}
+                  </p>
+                )}
+                {promo.maxUses !== null && (
+                  <p className="text-xs text-[var(--color-fg-muted)]">
+                    Utilisations restantes : {Math.max(0, promo.maxUses - promo.usedCount)} / {promo.maxUses}
+                  </p>
+                )}
+                {promo.endsAt && (
+                  <p className="text-xs text-[var(--color-fg-muted)]">
+                    Valable jusqu&apos;au {promo.endsAt.toLocaleDateString("fr-FR")}
                   </p>
                 )}
               </CardContent>

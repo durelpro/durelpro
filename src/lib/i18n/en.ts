@@ -10,10 +10,13 @@ export const enDictionary: Dictionary = {
   nav: {
     home: "Home",
     catalogue: "Catalog",
+    search: "Search",
     collections: "Collections",
     newArrivals: "New In",
     trending: "Trending",
     promotions: "Promotions",
+    wishlist: "Wishlist",
+    cart: "Cart",
     about: "The House",
     designSystem: "Identity & Design",
     account: "Account",

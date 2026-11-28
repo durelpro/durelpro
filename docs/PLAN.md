@@ -119,10 +119,10 @@ ZAPATA Shop est conçu comme un monolithe modulaire **Next.js (App Router) + Typ
 | **Phase 1** | Fondations, identité et Design System | Phase 0 validée | Validée |
 | **Phase 2** | Base de données, Auth.js & Catalogue | PostgreSQL actif + Prisma | Validée |
 | **Phase 3** | Gestion des images (`/articles` + `/articles/generes`) & Vitrine interactive | Phase 1 & 2 | Validée |
-| **Phase 4** | Fiches produits, sélecteur couleurs, promotions & favoris | Phase 2 & 3 | Prochaine étape |
-| **Phase 5** | Panier, Checkout & Paiements administrables | Phase 2 & 4 (+ clés fournisseurs pour live) | Planifiée |
-| **Phase 6** | Recherche avancée, IA & Bot ZAPATA + WhatsApp | Phase 2 & 4 (+ clé IA & n° WhatsApp pour live) | Planifiée |
-| **Phase 7** | Administration complète & RBAC | Phase 2–6 | Planifiée |
+| **Phase 4** | Fiches produits, sélecteur couleurs, promotions & favoris | Phase 2 & 3 | Validée |
+| **Phase 5** | Panier, Checkout & Paiements administrables | Phase 2 & 4 (+ clés fournisseurs pour live) | Validée (100 %) |
+| **Phase 6** | Recherche avancée, IA & Bot ZAPATA + WhatsApp | Phase 2 & 4 (+ clé IA & n° WhatsApp pour live) | Validée |
+| **Phase 7** | Administration complète & RBAC | Phase 2–6 | Prochaine étape |
 | **Phase 8** | Livraison, suivi & carte Leaflet/OSM | Phase 5 & 7 | Planifiée |
 | **Phase 9** | Outfit Builder, Styliste IA, Tinder du style, Fidélité & Parrainage | Phase 4–6 | Planifiée |
 | **Phase 10** | Qualité, Performance, Accessibilité WCAG 2.2 AA & Sécurité | Phases 1–9 | Planifiée |

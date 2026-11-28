@@ -14,10 +14,10 @@ import type { ThemeMode } from "@/lib/theme";
 const NAV_ITEMS = [
   { href: "/", key: "home" as const },
   { href: "/catalogue", key: "catalogue" as const },
+  { href: "/recherche", key: "search" as const },
   { href: "/collections", key: "collections" as const },
-  { href: "/nouveautes", key: "newArrivals" as const },
-  { href: "/tendances", key: "trending" as const },
-  { href: "/promotions", key: "promotions" as const },
+  { href: "/favoris", key: "wishlist" as const },
+  { href: "/panier", key: "cart" as const },
   { href: "/compte", key: "account" as const },
 ];
 

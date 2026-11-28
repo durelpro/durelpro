@@ -144,6 +144,7 @@ model User {
   cart               Cart?
   orders             Order[]
   reviews            Review[]
+  questions          ProductQuestion[]
   wishlists          Wishlist[]
   loyaltyAccount     LoyaltyAccount?
   referralsSent      Referral[]      @relation("ReferrerUser")
@@ -258,6 +259,7 @@ model Product {
   variants   ProductVariant[]
   images     ProductImage[]
   reviews    Review[]
+  questions  ProductQuestion[]
   wishlists  Wishlist[]
   promotions Promotion[]
 
@@ -484,6 +486,23 @@ model Review {
 
   @@unique([userId, productId])
   @@index([productId, isPublished])
+}
+
+model ProductQuestion {
+  id          String    @id @default(cuid())
+  productId   String
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId      String?
+  user        User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  authorName  String
+  question    String
+  answer      String?
+  answeredAt  DateTime?
+  isPublished Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([productId, isPublished, createdAt])
 }
 
 model Wishlist {

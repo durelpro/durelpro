@@ -261,10 +261,10 @@ export function InteractiveShowcase({ items }: InteractiveShowcaseProps) {
                   </div>
 
                   <Link
-                    href={`/categories/${item.categorySlug}`}
+                    href={`/produit/${item.slug}`}
                     className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-gold-text)] hover:underline"
                   >
-                    {locale === "fr" ? "Voir la ligne" : "Explore line"}
+                    {locale === "fr" ? "Voir la fiche" : "View product"}
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                 </div>

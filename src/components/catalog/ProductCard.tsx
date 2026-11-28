@@ -29,8 +29,9 @@ export function ProductCard({ item, priority = false }: ProductCardProps) {
       variant={item.isAiGenerated ? "default" : "luxury"}
       className="group flex flex-col overflow-hidden p-0 transition-all duration-300 hover:border-[var(--color-gold-border)] hover:shadow-[var(--shadow-elevated)]"
     >
-      <div
-        className="relative aspect-[4/4] w-full overflow-hidden bg-[var(--color-bg-subtle)] bg-cover bg-center"
+      <Link
+        href={`/produit/${item.slug}`}
+        className="relative block aspect-[4/4] w-full overflow-hidden bg-[var(--color-bg-subtle)] bg-cover bg-center"
         style={{ backgroundImage: `url(${item.media.lqipDataUri})` }}
       >
         <picture>
@@ -73,7 +74,7 @@ export function ProductCard({ item, priority = false }: ProductCardProps) {
         <span className="absolute right-3 bottom-3 rounded bg-black/70 px-2 py-0.5 font-mono text-[10px] text-white/90">
           AVIF {(item.media.avifBytes / 1024).toFixed(0)} Ko
         </span>
-      </div>
+      </Link>
 
       <div className="flex flex-1 flex-col p-5">
         <CardHeader className="mb-2">
@@ -88,7 +89,14 @@ export function ProductCard({ item, priority = false }: ProductCardProps) {
               #{item.categorySlug}
             </Link>
           </div>
-          <CardTitle className="text-lg leading-snug">{item.modelName}</CardTitle>
+          <CardTitle className="text-lg leading-snug">
+            <Link
+              href={`/produit/${item.slug}`}
+              className="hover:text-[var(--color-gold-text)]"
+            >
+              {item.modelName}
+            </Link>
+          </CardTitle>
         </CardHeader>
 
         <CardContent className="flex-1 space-y-4">
