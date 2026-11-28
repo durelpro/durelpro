@@ -4,6 +4,11 @@ import * as React from "react";
 import { Download, Send, ShieldCheck } from "lucide-react";
 import { ROLE_DEFINITIONS } from "@/lib/auth/rbac";
 import { formatPrice } from "@/lib/currency";
+import {
+  resolveShippingOptions,
+  type ShippingConfigOverrides,
+} from "@/services/shipping";
+import type { ShippingMethodCode } from "@/lib/validation/phase5";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
@@ -100,6 +105,7 @@ interface SettingsPayload {
     aiProvider: "none" | "gemini" | "openai";
     paymentMode: "SANDBOX" | "PRODUCTION";
     enabledPaymentProviders: string[];
+    shippingConfig?: ShippingConfigOverrides | null;
   };
   envStatus: {
     geminiConfigured: boolean;
@@ -302,6 +308,7 @@ export function AdminPeopleGovernanceSection({
         aiProvider: s.aiProvider,
         paymentMode: s.paymentMode,
         enabledPaymentProviders: s.enabledPaymentProviders,
+        ...(s.shippingConfig ? { shippingConfig: s.shippingConfig } : {}),
       }),
     });
     const data = (await res.json()) as { error?: string };
@@ -846,6 +853,94 @@ export function AdminPeopleGovernanceSection({
                       />
                       {provider}
                     </label>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-xs font-medium uppercase tracking-wider text-[var(--color-gold-text)]">
+                Moyens & tarifs de livraison configurables (XAF)
+              </p>
+              <div className="grid gap-3 md:grid-cols-2">
+                {(
+                  Object.keys(resolveShippingOptions(s.shippingConfig)) as ShippingMethodCode[]
+                ).map((code) => {
+                  const opt = resolveShippingOptions(s.shippingConfig)[code];
+                  return (
+                    <div
+                      key={code}
+                      className="space-y-2 rounded-lg border border-[var(--color-border)] p-3 text-xs"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold">{opt.labelFr}</span>
+                        <label className="flex items-center gap-1.5">
+                          <input
+                            type="checkbox"
+                            disabled={!canManageSettings}
+                            checked={opt.enabled !== false}
+                            onChange={(e) => {
+                              const nextCfg: ShippingConfigOverrides = {
+                                ...(s.shippingConfig ?? {}),
+                                [code]: {
+                                  ...(s.shippingConfig?.[code] ?? {}),
+                                  enabled: e.target.checked,
+                                },
+                              };
+                              setSettingsData({
+                                ...settingsData,
+                                settings: { ...s, shippingConfig: nextCfg },
+                              });
+                            }}
+                          />
+                          Actif
+                        </label>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <Input
+                          label="Tarif (XAF)"
+                          type="number"
+                          min={0}
+                          disabled={!canManageSettings}
+                          value={opt.feeXaf}
+                          onChange={(e) => {
+                            const nextCfg: ShippingConfigOverrides = {
+                              ...(s.shippingConfig ?? {}),
+                              [code]: {
+                                ...(s.shippingConfig?.[code] ?? {}),
+                                feeXaf: Number(e.target.value),
+                              },
+                            };
+                            setSettingsData({
+                              ...settingsData,
+                              settings: { ...s, shippingConfig: nextCfg },
+                            });
+                          }}
+                        />
+                        <Input
+                          label="Gratuit dès (XAF)"
+                          type="number"
+                          min={0}
+                          disabled={!canManageSettings}
+                          value={opt.freeAboveXaf ?? ""}
+                          placeholder="Jamais"
+                          onChange={(e) => {
+                            const val = e.target.value.trim();
+                            const nextCfg: ShippingConfigOverrides = {
+                              ...(s.shippingConfig ?? {}),
+                              [code]: {
+                                ...(s.shippingConfig?.[code] ?? {}),
+                                freeAboveXaf: val ? Number(val) : null,
+                              },
+                            };
+                            setSettingsData({
+                              ...settingsData,
+                              settings: { ...s, shippingConfig: nextCfg },
+                            });
+                          }}
+                        />
+                      </div>
+                    </div>
                   );
                 })}
               </div>

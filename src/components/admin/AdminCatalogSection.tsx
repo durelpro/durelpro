@@ -76,6 +76,15 @@ export function AdminCatalogSection({
   const [categories, setCategories] = React.useState<AdminCategoryItem[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [expandedProductId, setExpandedProductId] = React.useState<string | null>(null);
+  const [editingProductId, setEditingProductId] = React.useState<string | null>(null);
+  const [editProdDraft, setEditProdDraft] = React.useState({
+    name: "",
+    brand: "",
+    descriptionFr: "",
+    categoryId: "",
+    basePriceXaf: "",
+    compareAtPriceXaf: "",
+  });
 
   // Formulaire création produit
   const [newProd, setNewProd] = React.useState({
@@ -380,6 +389,70 @@ export function AdminCatalogSection({
     onDataChanged();
   }
 
+  async function handleEditCategoryQuick(cat: AdminCategoryItem) {
+    const nextFr = window.prompt("Nouveau nom (FR) :", cat.nameFr);
+    if (!nextFr || !nextFr.trim()) return;
+    const nextEn = window.prompt("Nouveau nom (EN) :", cat.nameEn) ?? cat.nameEn;
+    const res = await fetch(`/api/admin/categories/${cat.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nameFr: nextFr.trim(),
+        nameEn: nextEn.trim() || cat.nameEn,
+      }),
+    });
+    const data = (await res.json()) as { error?: string };
+    if (!res.ok) {
+      onNotify(data.error ?? "Modification catégorie refusée.", "error");
+      return;
+    }
+    onNotify(`Catégorie « ${nextFr.trim()} » renommée.`);
+    await loadData();
+    onDataChanged();
+  }
+
+  function startEditProduct(product: AdminProductItem) {
+    setEditingProductId(product.id);
+    setEditProdDraft({
+      name: product.name,
+      brand: product.brand,
+      descriptionFr: product.descriptionFr,
+      categoryId: product.categoryId,
+      basePriceXaf: product.basePriceXaf != null ? String(product.basePriceXaf) : "",
+      compareAtPriceXaf:
+        product.compareAtPriceXaf != null ? String(product.compareAtPriceXaf) : "",
+    });
+  }
+
+  async function handleSaveProductEdit(productId: string, e: React.FormEvent) {
+    e.preventDefault();
+    const res = await fetch(`/api/admin/products/${productId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: editProdDraft.name,
+        brand: editProdDraft.brand,
+        descriptionFr: editProdDraft.descriptionFr,
+        categoryId: editProdDraft.categoryId,
+        basePriceXaf: editProdDraft.basePriceXaf
+          ? Number.parseInt(editProdDraft.basePriceXaf, 10)
+          : null,
+        compareAtPriceXaf: editProdDraft.compareAtPriceXaf
+          ? Number.parseInt(editProdDraft.compareAtPriceXaf, 10)
+          : null,
+      }),
+    });
+    const data = (await res.json()) as { error?: string };
+    if (!res.ok) {
+      onNotify(data.error ?? "Modification produit refusée.", "error");
+      return;
+    }
+    onNotify("Fiche produit modifiée et journalisée.");
+    setEditingProductId(null);
+    await loadData();
+    onDataChanged();
+  }
+
   async function handleToggleCategory(cat: AdminCategoryItem) {
     const res = await fetch(`/api/admin/categories/${cat.id}`, {
       method: "PATCH",
@@ -483,7 +556,14 @@ export function AdminCatalogSection({
                       </Badge>
                     </td>
                     {canWriteCatalog && (
-                      <td className="py-2.5">
+                      <td className="flex flex-wrap gap-1.5 py-2.5">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleEditCategoryQuick(cat)}
+                        >
+                          Modifier
+                        </Button>
                         <Button
                           variant="ghost"
                           size="sm"
@@ -674,6 +754,17 @@ export function AdminCatalogSection({
                           variant="ghost"
                           size="sm"
                           onClick={() =>
+                            editingProductId === product.id
+                              ? setEditingProductId(null)
+                              : startEditProduct(product)
+                          }
+                        >
+                          {editingProductId === product.id ? "Annuler" : "Modifier"}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() =>
                             handleUpdateProductStatus(
                               product.id,
                               product.status === "ACTIVE" ? "DRAFT" : "ACTIVE"
@@ -706,6 +797,101 @@ export function AdminCatalogSection({
                     )}
                   </div>
                 </div>
+
+                {editingProductId === product.id && canWriteCatalog && (
+                  <form
+                    onSubmit={(e) => handleSaveProductEdit(product.id, e)}
+                    className="grid items-end gap-3 rounded-xl border border-[var(--color-gold)]/30 bg-[var(--color-surface-elevated)]/40 p-4 sm:grid-cols-3"
+                  >
+                    <Input
+                      label="Nom *"
+                      value={editProdDraft.name}
+                      onChange={(e) =>
+                        setEditProdDraft({ ...editProdDraft, name: e.target.value })
+                      }
+                      required
+                    />
+                    <Input
+                      label="Marque *"
+                      value={editProdDraft.brand}
+                      onChange={(e) =>
+                        setEditProdDraft({ ...editProdDraft, brand: e.target.value })
+                      }
+                      required
+                    />
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-xs font-medium uppercase tracking-[0.14em] text-[var(--color-fg-muted)]">
+                        Catégorie
+                      </label>
+                      <select
+                        className="min-h-11 rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 text-sm"
+                        value={editProdDraft.categoryId}
+                        onChange={(e) =>
+                          setEditProdDraft({
+                            ...editProdDraft,
+                            categoryId: e.target.value,
+                          })
+                        }
+                      >
+                        {categories.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.nameFr}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <Input
+                      label="Prix base XAF"
+                      type="number"
+                      min={0}
+                      value={editProdDraft.basePriceXaf}
+                      onChange={(e) =>
+                        setEditProdDraft({
+                          ...editProdDraft,
+                          basePriceXaf: e.target.value,
+                        })
+                      }
+                    />
+                    <Input
+                      label="Prix barré XAF"
+                      type="number"
+                      min={0}
+                      value={editProdDraft.compareAtPriceXaf}
+                      onChange={(e) =>
+                        setEditProdDraft({
+                          ...editProdDraft,
+                          compareAtPriceXaf: e.target.value,
+                        })
+                      }
+                    />
+                    <div className="sm:col-span-3">
+                      <Input
+                        label="Description FR *"
+                        value={editProdDraft.descriptionFr}
+                        onChange={(e) =>
+                          setEditProdDraft({
+                            ...editProdDraft,
+                            descriptionFr: e.target.value,
+                          })
+                        }
+                        required
+                      />
+                    </div>
+                    <div className="flex gap-2 sm:col-span-3">
+                      <Button type="submit" size="sm">
+                        Enregistrer les modifications
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setEditingProductId(null)}
+                      >
+                        Annuler
+                      </Button>
+                    </div>
+                  </form>
+                )}
 
                 {isOpen && (
                   <div className="space-y-5 border-t border-[var(--color-border)] pt-4">

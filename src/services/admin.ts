@@ -8,6 +8,7 @@ import {
 } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { getPaymentConfiguration } from "@/services/payments";
+import { getRealtimeTransport } from "@/services/realtime";
 import type {
   AnswerQuestionAdminInput,
   CreateNotificationAdminInput,
@@ -617,7 +618,17 @@ export async function updateOrderStatusAdmin(
     });
 
     return updated;
-  }, TX_OPTIONS);
+  }, TX_OPTIONS).then((updated) => {
+    getRealtimeTransport().publishOrderUpdate({
+      type: "ORDER_UPDATED",
+      orderNumber: updated.orderNumber,
+      orderStatus: updated.status,
+      deliveryStatus: updated.delivery?.status,
+      hasLiveGps: updated.delivery?.hasLiveGps,
+      timestamp: new Date().toISOString(),
+    });
+    return updated;
+  });
 }
 
 export async function listAdminPayments() {
@@ -810,7 +821,17 @@ export async function updateDeliveryAdmin(
     });
 
     return updated;
-  }, TX_OPTIONS);
+  }, TX_OPTIONS).then((updated) => {
+    getRealtimeTransport().publishOrderUpdate({
+      type: "DELIVERY_UPDATED",
+      orderNumber: updated.order.orderNumber,
+      orderStatus: updated.order.status,
+      deliveryStatus: updated.status,
+      hasLiveGps: updated.hasLiveGps,
+      timestamp: new Date().toISOString(),
+    });
+    return updated;
+  });
 }
 
 // ============================================================================
@@ -1160,6 +1181,9 @@ export async function updateStoreSettingsAdmin(
         ...(input.paymentMode !== undefined ? { paymentMode: input.paymentMode } : {}),
         ...(input.enabledPaymentProviders !== undefined
           ? { enabledPaymentProviders: input.enabledPaymentProviders }
+          : {}),
+        ...(input.shippingConfig !== undefined
+          ? { shippingConfig: input.shippingConfig as Prisma.InputJsonValue }
           : {}),
       },
     });

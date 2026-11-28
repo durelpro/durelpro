@@ -113,6 +113,7 @@ export function AdminOrdersFinanceSection({
   onDataChanged,
 }: Props) {
   const [orders, setOrders] = React.useState<OrderRow[]>([]);
+  const [orderStatusFilter, setOrderStatusFilter] = React.useState<string>("");
   const [payments, setPayments] = React.useState<PaymentRow[]>([]);
   const [deliveries, setDeliveries] = React.useState<DeliveryRow[]>([]);
   const [couriers, setCouriers] = React.useState<CourierOption[]>([]);
@@ -132,7 +133,8 @@ export function AdminOrdersFinanceSection({
     setLoading(true);
     try {
       if (mode === "orders") {
-        const res = await fetch("/api/admin/orders");
+        const qs = orderStatusFilter ? `?status=${encodeURIComponent(orderStatusFilter)}` : "";
+        const res = await fetch(`/api/admin/orders${qs}`);
         const data = (await res.json()) as { orders?: OrderRow[] };
         setOrders(data.orders ?? []);
       } else if (mode === "payments") {
@@ -159,7 +161,7 @@ export function AdminOrdersFinanceSection({
     } finally {
       setLoading(false);
     }
-  }, [canManagePromotions, mode, onNotify]);
+  }, [canManagePromotions, mode, onNotify, orderStatusFilter]);
 
   React.useEffect(() => {
     void loadData();
@@ -283,8 +285,21 @@ export function AdminOrdersFinanceSection({
   if (mode === "orders") {
     return (
       <Card>
-        <CardHeader>
+        <CardHeader className="flex flex-wrap flex-row items-center justify-between gap-3">
           <CardTitle className="text-base">Commandes ({orders.length})</CardTitle>
+          <select
+            aria-label="Filtrer par statut de commande"
+            className="rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] px-3 py-1.5 text-xs"
+            value={orderStatusFilter}
+            onChange={(e) => setOrderStatusFilter(e.target.value)}
+          >
+            <option value="">Tous les statuts</option>
+            {ORDER_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           {orders.length === 0 ? (

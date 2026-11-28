@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
+import { auth } from "@/lib/auth";
 import { getOrderByNumber } from "@/services/orders";
+import { getOrderTrackingDetails } from "@/services/delivery";
 import { formatPrice } from "@/lib/currency";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { OrderDetailActions } from "@/components/orders/OrderDetailActions";
+import { OrderTrackingView } from "@/components/tracking/OrderTrackingView";
 
 export const dynamic = "force-dynamic";
 
@@ -13,11 +16,19 @@ export default async function OrderDetailPage(props: {
   params: Promise<{ orderNumber: string }>;
 }) {
   const { orderNumber } = await props.params;
-  const order = await getOrderByNumber(orderNumber);
+  const [order, session] = await Promise.all([
+    getOrderByNumber(orderNumber),
+    auth(),
+  ]);
 
   if (!order) {
     notFound();
   }
+
+  const tracking = await getOrderTrackingDetails(
+    order.orderNumber,
+    session?.user?.id ?? null
+  );
 
   const latestPayment = order.payments[0];
   const isSandbox = latestPayment?.mode === "SANDBOX";
@@ -25,14 +36,6 @@ export default async function OrderDetailPage(props: {
     order.status === "RECEIVED" ||
     order.status === "PAYMENT_CONFIRMED" ||
     order.status === "PREPARING";
-
-  const history = Array.isArray(order.delivery?.trackingHistory)
-    ? (order.delivery.trackingHistory as Array<{
-        status: string;
-        label: string;
-        timestamp: string;
-      }>)
-    : [];
 
   return (
     <div className="mx-auto max-w-5xl space-y-8 px-4 py-12 sm:px-6 lg:px-10">
@@ -169,35 +172,8 @@ export default async function OrderDetailPage(props: {
         </Card>
       </div>
 
-      {/* Real Event Timeline */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Historique des événements</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ol className="space-y-3">
-            {history.map((entry, idx) => (
-              <li key={`${entry.timestamp}-${idx}`} className="flex items-start gap-3 text-xs">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-gold-text)]" aria-hidden="true" />
-                <div>
-                  <p className="font-semibold text-[var(--color-fg)]">
-                    {entry.label}
-                  </p>
-                  <p className="text-[var(--color-fg-muted)]">
-                    {new Date(entry.timestamp).toLocaleString("fr-FR")} ·{" "}
-                    <code>{entry.status}</code>
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          {order.shippingSummary && (
-            <p className="mt-4 border-t border-[var(--color-border)] pt-3 text-xs text-[var(--color-fg-muted)]">
-              Destination : <strong className="text-[var(--color-fg)]">{order.shippingSummary}</strong>
-            </p>
-          )}
-        </CardContent>
-      </Card>
+      {/* Interactive Step Timeline + Leaflet/OpenStreetMap + SSE Realtime */}
+      {tracking && <OrderTrackingView initialTracking={tracking} />}
 
       <div>
         <Link

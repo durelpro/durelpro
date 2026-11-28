@@ -1,8 +1,8 @@
 # ZAPATA SHOP — SUIVI DE PROGRESSION
 
 **Dernière mise à jour :** 28 novembre 2026  
-**Phase actuelle :** Prêt pour Phase 8 — Livraison et suivi  
-**Dernière phase validée :** Phase 7 — Administration complète
+**Phase actuelle :** Prêt pour Phase 9 — Expériences innovantes, fidélité et IA  
+**Dernière phase validée :** Phase 8 — Livraison et suivi
 
 ---
 
@@ -26,13 +26,16 @@
   - Recherche vocale sur `/recherche` via Web Speech API lorsque supportée par le navigateur (`Permissions-Policy: microphone=(self)`).
   - Bot conversationnel ZAPATA (`src/services/zapata-bot.ts`, `/api/bot/chat`, widget flottant global `ZapataBotWidget.tsx` dans `layout.tsx`) : connecté 100 % aux vraies données PostgreSQL (produits, tailles/stocks par variante, promotions actives, zones/frais de livraison, suivi de commande `ZPT-...`, demandes sur-mesure/commandes spéciales, propositions de tenues, persistance `Conversation`/`Message`), zéro invention de prix/stock/statut, et couche IA générative optionnelle (`GEMINI_API_KEY` / `OPENAI_API_KEY`) avec repli déterministe fiable.
   - Escalade WhatsApp contextuelle et respectueuse de la vie privée (résumé préparé sans fuite de données personnelles non consenties, numéro administrable via `StoreSettings.whatsappNumber`).
-- [x] **Phase 7 — Administration complète** *(VALIDÉE)*
+- [x] **Phase 7 — Administration complète** *(VALIDÉE À 100 %)*
   - Console d'administration RBAC complète (`/admin`, `src/services/admin.ts`, `src/lib/validation/phase7.ts`, 23 routes `/api/admin/*`, `AdminWorkspace` + `AdminCatalogSection` + `AdminOrdersFinanceSection` + `AdminPeopleGovernanceSection`, lien direct depuis `/compte`).
-  - Modules 100 % connectés PostgreSQL : Tableau de bord KPI réels & alertes stock faible, CRUD Produits (avec archivage sûr si historique commande), Variantes & Prix XAF, Stocks atomiques, Images produit (`isAiGenerated`), Catégories, Commandes & changements de statut avec notification client, Paiements, Livraisons & attribution livreurs `COURIER`, Promotions, Clients/Utilisateurs & matrice des 5 rôles RBAC (protection dernier `OWNER`), Modération Avis & Réponses Q&A, Conversations Bot & Notifications, Rapports commerciaux + export CSV anti-injection de formules, Journal d'audit (`AuditLog`), et Paramètres Boutique / Devises / IA / WhatsApp / Paiements (diagnostic réel des clés env sans exposer aucun secret).
-  - Sécurité serveur stricte : chaque route `/api/admin/*` valide `requirePermission(...)` côté serveur, valide ses payloads via Zod et journalise toute action sensible dans `AuditLog`.
-  - Vérifications exécutées : `pnpm test` (**17 fichiers, 59/59 tests** incluant intégration PostgreSQL CRUD + audit + garde-fou dernier `OWNER`), `pnpm typecheck` (0 erreur), `pnpm lint` (0 erreur), `pnpm build` (**61/61 pages**, 15,4 s).
-- [ ] **Phase 8 — Livraison et suivi** *(Prochaine étape)*
-- [ ] **Phase 9 — Expériences innovantes, fidélité et IA**
+  - Finitions 100 % appliquées : formulaire d'édition inline produit (nom, marque, description, catégorie, prix de base / prix barré), édition inline catégorie (FR/EN), filtre par statut dans les commandes, et configuration persistante en base (`StoreSettings.shippingConfig`, migration `20261128140803_add_shipping_config_phase7`) des moyens, tarifs XAF et seuils de gratuité de livraison appliqués côté serveur au checkout.
+- [x] **Phase 8 — Livraison et suivi** *(VALIDÉE)*
+  - Portail dédié livreur (`/livreur`, `CourierPortalClient.tsx`, `/api/courier/deliveries`, `/api/courier/deliveries/[id]`) : isolation stricte côté serveur des missions assignées au livreur `COURIER`, changements de statut (`PICKED_UP`, `IN_TRANSIT`, `DELIVERED`, `INCIDENT`), confirmation de réception, signalement d'incident, notifications client cohérentes et journalisation `AuditLog`.
+  - Suivi client complet (`/suivi`, `/commandes/[orderNumber]`, `OrderTrackingView.tsx`, `/api/tracking/[orderNumber]`, `/api/orders/[orderNumber]/confirm-receipt`) : timeline des 7 statuts officiels (`RECEIVED`, `PAYMENT_CONFIRMED`, `PREPARING`, `SHIPPED`, `OUT_FOR_DELIVERY`, `DELIVERED`, `CANCELLED`), événements réels uniquement, et confirmation de réception par le client propriétaire.
+  - Carte interactive **Leaflet + OpenStreetMap** (`DeliveryLeafletMap.tsx`, abstraction multi-fournisseurs `src/lib/maps/providers.ts` prête pour Carto/Mapbox) avec **distinction honnête GPS** : marqueur GPS en direct uniquement si transmis volontairement par le livreur (`hasLiveGps === true`), sinon zone de référence Cameroun/Europe avec mention transparente (zéro GPS simulé).
+  - Temps réel interchangeable (`src/services/realtime.ts`, flux SSE `/api/realtime/orders/[orderNumber]`) synchronisant instantanément les mises à jour admin/livreur/client.
+  - Vérifications exécutées : `pnpm test` (**19 fichiers, 64/64 tests** incluant intégration PostgreSQL isolation livreur/GPS/incidents/confirmation), `pnpm typecheck` (0 erreur), `pnpm lint` (0 erreur), `pnpm build` (**62/62 pages**, 39,0 s).
+- [ ] **Phase 9 — Expériences innovantes, fidélité et IA** *(Prochaine étape)*
 - [ ] **Phase 10 — Qualité, performance, accessibilité et sécurité**
 - [ ] **Phase 11 — Documentation et déploiement**
 
@@ -48,4 +51,4 @@
 
 ## Prochaine action exacte
 
-Démarrer la **Phase 8 — Livraison et suivi** : suivi client détaillé étape par étape, espace dédié livreur (`/livreur` protégé `COURIER`), carte interactive Leaflet + OpenStreetMap (zones de livraison Cameroun, position GPS uniquement si réellement transmise — jamais simulée), confirmation de livraison, signalement d'incident et abstraction temps réel (SSE/WebSocket/Pusher/Ably).
+Démarrer la **Phase 9 — Expériences innovantes, fidélité et IA** : Outfit Builder (composition complète de tenue avec prix total XAF et ajout global au panier), Styliste IA ancré sur le vrai catalogue PostgreSQL, Tinder du style (découverte par swipe avec apprentissage des préférences), et programme Fidélité (points, niveaux Bronze/Silver/Gold, historique) + Parrainage anti-abus vérifié côté serveur.

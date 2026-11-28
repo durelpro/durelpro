@@ -641,6 +641,7 @@ model StoreSettings {
   aiProvider             String      @default("none")
   paymentMode            PaymentMode @default(SANDBOX)
   enabledPaymentProviders String[]   @default(["CASH_ON_DELIVERY"])
+  shippingConfig         Json?
   updatedAt              DateTime    @updatedAt
 }
 

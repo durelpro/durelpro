@@ -111,6 +111,14 @@ export const updateDeliveryAdminSchema = z.object({
   estimatedAt: z.string().datetime().nullable().optional(),
 });
 
+const shippingMethodOverrideSchema = z.object({
+  feeXaf: z.number().int().min(0).max(1_000_000).optional(),
+  freeAboveXaf: z.number().int().min(0).max(50_000_000).nullable().optional(),
+  etaFr: z.string().trim().min(2).max(120).optional(),
+  etaEn: z.string().trim().min(2).max(120).optional(),
+  enabled: z.boolean().optional(),
+});
+
 export const updateStoreSettingsAdminSchema = z.object({
   storeName: z.string().trim().min(2).max(100).optional(),
   defaultLocale: z.enum(["fr", "en"]).optional(),
@@ -129,6 +137,14 @@ export const updateStoreSettingsAdminSchema = z.object({
   enabledPaymentProviders: z
     .array(z.nativeEnum(PaymentProvider))
     .min(1, "Au moins un moyen de paiement doit rester actif.")
+    .optional(),
+  shippingConfig: z
+    .object({
+      PICKUP_DOUALA: shippingMethodOverrideSchema.optional(),
+      CAMEROON_MAJOR: shippingMethodOverrideSchema.optional(),
+      CAMEROON_CEMAC: shippingMethodOverrideSchema.optional(),
+      EUROPE_INTL: shippingMethodOverrideSchema.optional(),
+    })
     .optional(),
 });
 

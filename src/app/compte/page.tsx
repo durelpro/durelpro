@@ -1,7 +1,11 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { auth } from "@/lib/auth";
-import { canAccessAdmin, ROLE_DEFINITIONS } from "@/lib/auth/rbac";
+import {
+  canAccessAdmin,
+  canAccessCourierPortal,
+  ROLE_DEFINITIONS,
+} from "@/lib/auth/rbac";
 import { prisma } from "@/lib/db/prisma";
 import { formatPrice } from "@/lib/currency";
 import { listUserOrders } from "@/services/orders";
@@ -142,6 +146,20 @@ export default async function ComptePage() {
             >
               Explorer le catalogue →
             </Link>
+            <Link
+              href="/suivi"
+              className="text-sm font-medium text-[var(--color-gold-text)] hover:underline"
+            >
+              Suivre une commande →
+            </Link>
+            {canAccessCourierPortal(session.user.role) && (
+              <Link
+                href="/livreur"
+                className="rounded-lg border border-[var(--color-border-strong)] px-3 py-1.5 text-sm font-medium text-[var(--color-fg)] hover:border-[var(--color-gold)]"
+              >
+                Portail Livreur →
+              </Link>
+            )}
             {canAccessAdmin(session.user.role) && (
               <Link
                 href="/admin"

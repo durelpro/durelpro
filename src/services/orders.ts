@@ -8,7 +8,10 @@ import {
   PAYMENT_PROVIDER_REGISTRY,
 } from "./payments";
 import { evaluatePromotionRule } from "./promotions";
-import { calculateShippingFeeXaf, SHIPPING_OPTIONS } from "./shipping";
+import {
+  calculateShippingFeeXaf,
+  resolveShippingOptions,
+} from "./shipping";
 
 const TX_OPTIONS = { maxWait: 10000, timeout: 20000 } as const;
 
@@ -158,11 +161,19 @@ export async function createOrderFromCart(
       }
     }
 
-    // 4. Server-side shipping & final XAF total
+    // 4. Server-side shipping & final XAF total (using administrable StoreSettings.shippingConfig)
+    const effectiveShippingOptions = resolveShippingOptions(settings.shippingConfig);
+    const shippingOption = effectiveShippingOptions[input.shippingMethod];
+    if (shippingOption.enabled === false) {
+      throw new Error(
+        `Le mode de livraison "${shippingOption.labelFr}" est actuellement désactivé.`
+      );
+    }
     const afterDiscount = Math.max(0, subtotalXaf - discountXaf);
     const shippingXaf = calculateShippingFeeXaf(
       input.shippingMethod,
-      afterDiscount
+      afterDiscount,
+      effectiveShippingOptions
     );
     const totalXaf = afterDiscount + shippingXaf;
 
@@ -184,7 +195,6 @@ export async function createOrderFromCart(
       addressId = address.id;
     }
 
-    const shippingOption = SHIPPING_OPTIONS[input.shippingMethod];
     const shippingSummary = `${shippingOption.labelFr} · ${input.city}, ${input.neighborhood}${input.landmark ? ` (${input.landmark})` : ""}, ${input.country}`;
     const orderNumber = generateOrderNumber();
     const nowIso = new Date().toISOString();
