@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 72" fill="none">
+  <rect x="4" y="4" width="64" height="64" rx="14" stroke="currentColor" stroke-width="1.5"/>
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M19 19H53L49 26H31L52 45L53 53H19L23 46H41L20 27L19 19ZM36 32L40 36L36 40L32 36L36 32Z" fill="currentColor"/>
+  <text x="84" y="40" fill="currentColor" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="600" letter-spacing="8">ZAPATA</text>
+  <text x="86" y="57" fill="currentColor" fill-opacity="0.72" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="500" letter-spacing="5">SHOP · CAMEROUN</text>
+</svg>

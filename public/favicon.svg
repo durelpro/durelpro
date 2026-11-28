@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#09090B"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" stroke="#D4AF37" stroke-opacity="0.45" stroke-width="1.5"/>
+  <defs>
+    <linearGradient id="zapataGoldFav" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5DF99"/>
+      <stop offset="50%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#9A7618"/>
+    </linearGradient>
+  </defs>
+  <path d="M16 16H48L44 23H27.5L47.5 41.5L48 48H16L20 41H36.5L16.5 22.5L16 16Z" fill="url(#zapataGoldFav)"/>
+  <path d="M32 28.5L35.5 32L32 35.5L28.5 32L32 28.5Z" fill="#09090B"/>
+</svg>

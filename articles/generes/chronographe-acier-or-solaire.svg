@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 800" width="710" height="800" fill="none">
+  <defs>
+    <radialGradient id="studioBg-gen-06" cx="50%" cy="38%" r="65%">
+      <stop offset="0%" stop-color="#1E1B18"/>
+      <stop offset="60%" stop-color="#0E0E11"/>
+      <stop offset="100%" stop-color="#070709"/>
+    </radialGradient>
+    <radialGradient id="floorGlow-gen-06" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#D4AF37" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="710" height="800" fill="url(#studioBg-gen-06)"/>
+  <rect x="22" y="22" width="666" height="756" rx="18" stroke="#D4AF37" stroke-opacity="0.24" stroke-width="1.2"/>
+  <ellipse cx="355" cy="655" rx="220" ry="42" fill="url(#floorGlow-gen-06)"/>
+  
+      <rect x="315" y="135" width="80" height="135" rx="10" fill="#15151A" stroke="#D4AF37" stroke-width="2"/>
+      <rect x="315" y="510" width="80" height="135" rx="10" fill="#15151A" stroke="#D4AF37" stroke-width="2"/>
+      <circle cx="355" cy="390" r="132" fill="#09090B" stroke="#D4AF37" stroke-width="8"/>
+      <circle cx="355" cy="390" r="112" fill="#15151A" stroke="#E7C86E" stroke-opacity="0.5" stroke-width="1.5"/>
+      <circle cx="355" cy="390" r="8" fill="#D4AF37"/>
+      <line x1="355" y1="390" x2="355" y2="305" stroke="#D4AF37" stroke-width="4" stroke-linecap="round"/>
+      <line x1="355" y1="390" x2="418" y2="355" stroke="#E7C86E" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="322" cy="422" r="22" fill="none" stroke="#D4AF37" stroke-opacity="0.6" stroke-width="1.5"/>
+      <circle cx="388" cy="422" r="22" fill="none" stroke="#D4AF37" stroke-opacity="0.6" stroke-width="1.5"/>
+      <text x="355" y="348" text-anchor="middle" fill="#D4AF37" font-family="Georgia, serif" font-size="14" letter-spacing="4">ZAPATA</text>
+    
+  <text x="52" y="68" fill="#D4AF37" font-family="system-ui, sans-serif" font-size="13" font-weight="600" letter-spacing="4">ZAPATA SHOP · STUDIO</text>
+  <rect x="478" y="46" width="182" height="32" rx="6" fill="#14213D" stroke="#D4AF37" stroke-opacity="0.5"/>
+  <text x="569" y="67" text-anchor="middle" fill="#F6F2EA" font-family="system-ui, sans-serif" font-size="11" font-weight="600" letter-spacing="2">VISUEL ILLUSTRATIF</text>
+  <text x="355" y="726" text-anchor="middle" fill="#F6F2EA" font-family="Georgia, serif" font-size="24" font-weight="600">Chronographe Acier &amp; Or Solaire</text>
+  <text x="355" y="754" text-anchor="middle" fill="#D4AF37" font-family="system-ui, sans-serif" font-size="12" letter-spacing="4">ZAPATA HORLOGERIE · BIJOUX-MONTRES</text>
+</svg>

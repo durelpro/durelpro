@@ -1,0 +1,30 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js
+/.next/
+/out/
+/build
+
+# Environment & secrets
+.env
+.env*.local
+!.env.example
+
+# Testing & coverage
+/coverage
+/playwright-report
+/test-results
+
+# Local PostgreSQL dev cluster
+/.pgdata/
+
+# Misc
+.DS_Store
+*.pem
+npm-debug.log*
+pnpm-debug.log*
+*.tsbuildinfo
+next-env.d.ts
