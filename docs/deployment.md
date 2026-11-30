@@ -39,7 +39,63 @@ pnpm e2e:smoke
 
 ---
 
-## 3. Procédure de déploiement Production (Node / VPS / Docker / Vercel)
+## 3. Déploiement Docker (VPS / Serveur dédié / Local Production)
+
+Le projet inclut un `Dockerfile` multi-stage (mode Next.js `standalone`, utilisateur non-root `nextjs`, healthcheck `/api/health`) ainsi qu'un `docker-compose.yml` complet (`db` PostgreSQL 16 + `migrate` + `app`).
+
+```bash
+# 1. Préparer le fichier d'environnement
+cp .env.example .env
+# Renseigner obligatoirement :
+#   POSTGRES_PASSWORD=<mot-de-passe-fort>
+#   AUTH_SECRET=$(openssl rand -base64 32)
+#   NEXT_PUBLIC_APP_URL=https://votre-domaine.com
+#   SEED_OWNER_EMAIL=owner@zapatashop.cm
+#   SEED_OWNER_PASSWORD=<mot-de-passe-admin-fort>
+
+# 2. Construire et démarrer toute la stack (PostgreSQL -> Migrations/Seed -> App)
+docker compose up -d --build
+
+# 3. Vérifier l'état de santé
+curl -fsS http://localhost:3000/api/health
+docker compose logs -f app
+```
+
+- Pour redéployer sans relancer le seed : `RUN_SEED=false docker compose up -d --build`.
+- Pour arrêter proprement (données conservées dans le volume `zapata_pgdata`) : `docker compose down`.
+
+---
+
+## 4. Déploiement Public sur Vercel
+
+Le fichier `vercel.json` préconfigure le build Next.js + Prisma (`pnpm db:generate && pnpm build`) ainsi que la région **Paris (`cdg1`)** pour une latence optimale entre le Cameroun, l'Afrique et l'Europe.
+
+### Prérequis obligatoire : Base PostgreSQL managée
+Vercel exécute l'application en Serverless (sans conteneur PostgreSQL local). Provisionner une base PostgreSQL managée compatible SSL (ex. **Neon**, **Supabase**, ou **Vercel Marketplace Postgres**) et récupérer sa chaîne `DATABASE_URL`.
+
+### Étapes de mise en ligne
+1. **Importer le dépôt GitHub** (`durelpro/durelpro`) dans Vercel (ou exécuter `vercel --prod` depuis le CLI / plugin Vercel).
+2. **Configurer les variables d'environnement dans Vercel** (*Project Settings → Environment Variables*) :
+   - `DATABASE_URL` : URL PostgreSQL managée (avec `?sslmode=require`)
+   - `AUTH_SECRET` : secret aléatoire (`openssl rand -base64 32`)
+   - `AUTH_TRUST_HOST` : `true`
+   - `NEXT_PUBLIC_APP_URL` : `https://<votre-projet>.vercel.app` (ou votre domaine personnalisé)
+   - `PAYMENT_MODE` : `sandbox` (puis `production` une fois les clés marchandes configurées)
+   - Variables optionnelles : `NEXT_PUBLIC_WHATSAPP_NUMBER`, `GEMINI_API_KEY` / `OPENAI_API_KEY`, clés paiements (`ORANGE_MONEY_*`, `MTN_MOMO_*`, `STRIPE_*`), `CLOUDINARY_*`, `SENTRY_DSN`.
+3. **Appliquer les migrations et amorcer la base distante** (une seule fois depuis votre poste ou CI) :
+   ```bash
+   DATABASE_URL="postgresql://..." pnpm db:migrate:deploy
+   DATABASE_URL="postgresql://..." SEED_OWNER_EMAIL="owner@zapatashop.cm" SEED_OWNER_PASSWORD="<mot-de-passe-fort>" pnpm db:seed
+   ```
+4. **Déployer en production** : chaque push sur `main` déclenche automatiquement un déploiement HTTPS public sur Vercel.
+5. **Vérifier après déploiement** :
+   - `GET https://<votre-domaine>/api/health` → `200 OK` (`database: "connected"`)
+   - `GET https://<votre-domaine>/api/articles/1.jpg` → `200 OK` (photos originales incluses via `outputFileTracingIncludes`)
+   - Connexion sur `/connexion` puis configuration boutique dans `/admin` (tarifs réels des 10 articles originaux, numéro WhatsApp, livraison, paiements).
+
+---
+
+## 5. Procédure de déploiement Production manuelle (Node / VPS sans Docker)
 
 1. **Provisionner les secrets** dans le coffre sécurisé de l'hébergeur (jamais dans Git) : voir [ENVIRONMENT.md](./ENVIRONMENT.md).
 2. **Effectuer une sauvegarde préalable** de la base de production avant toute migration :
@@ -69,19 +125,19 @@ pnpm e2e:smoke
 
 ---
 
-## 4. Logs, Monitoring & Sauvegardes
+## 6. Logs, Monitoring & Sauvegardes
 
 - **Logs applicatifs** : sortie structurée stdout/stderr (à collecter via systemd/journald, Docker logs, Datadog ou Logtail). Aucun mot de passe, secret ou payload bancaire sensible n'est loggué.
 - **Audit métier** : table PostgreSQL `AuditLog` consultable en temps réel dans `/admin` (onglet *Rapports & Audit*).
 - **Monitoring recommandé** :
-  - Sonde HTTP de disponibilité toutes les 60 s sur `/` et `/api/categories` (attendu `200`).
+  - Sonde HTTP de disponibilité toutes les 60 s sur `/api/health`, `/` et `/api/categories` (attendu `200`).
   - Alerte sur erreurs `5xx`, taux de `429` (rate limit), latence DB et espace disque PostgreSQL.
   - Intégration Sentry optionnelle via `SENTRY_DSN`.
 - **Sauvegardes** : `pg_dump` quotidien automatisé (rétention 30 jours) + test mensuel de restauration sur base isolée (procédure dans [database.md](./database.md)).
 
 ---
 
-## 5. Procédure de Rollback
+## 7. Procédure de Rollback
 
 En cas d'anomalie critique détectée après un déploiement :
 

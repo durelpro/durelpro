@@ -1,0 +1,35 @@
+# Git & IDE
+.git
+.gitignore
+.vscode
+.idea
+
+# Dependencies & build artifacts
+node_modules
+.next
+out
+build
+coverage
+playwright-report
+test-results
+*.tsbuildinfo
+
+# Local secrets & local dev DB
+.env
+.env.local
+.env.*.local
+!.env.example
+.pgdata
+
+# OS & logs
+.DS_Store
+*.log
+npm-debug.log*
+pnpm-debug.log*
+*.pem
+
+# Docs & non-runtime files
+docs
+tests
+MASTER_EXECUTION_PROMPT.md
+README.md

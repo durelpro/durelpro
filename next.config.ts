@@ -40,9 +40,13 @@ const privateNoStoreHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  output: process.env.NEXT_OUTPUT_STANDALONE === "true" ? "standalone" : undefined,
   reactStrictMode: true,
   poweredByHeader: false,
   serverExternalPackages: ["sharp"],
+  outputFileTracingIncludes: {
+    "/api/articles/[filename]": ["./articles/*.jpg"],
+  },
   images: {
     formats: ["image/avif", "image/webp"],
   },

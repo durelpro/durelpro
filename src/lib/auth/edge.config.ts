@@ -11,6 +11,7 @@ import {
  * Shared between Next.js Middleware and the full server Auth.js instance.
  */
 export const authEdgeConfig: NextAuthConfig = {
+  trustHost: true,
   session: {
     strategy: "jwt",
     maxAge: 60 * 60 * 24 * 7, // 7 days

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm db:generate && pnpm build",
+  "regions": ["cdg1"],
+  "functions": {
+    "src/app/api/search/image/route.ts": {
+      "maxDuration": 30
+    },
+    "src/app/api/bot/chat/route.ts": {
+      "maxDuration": 30
+    },
+    "src/app/api/experiences/stylist/route.ts": {
+      "maxDuration": 30
+    },
+    "src/app/api/orders/route.ts": {
+      "maxDuration": 30
+    }
+  }
+}
