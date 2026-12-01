@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1.7
-
 # ==============================================================================
 # ZAPATA Shop — Multi-stage Production Dockerfile (Next.js 15 + Prisma + Sharp)
 # ==============================================================================
@@ -12,6 +10,7 @@ FROM node:22-bookworm-slim AS base
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 ENV NEXT_TELEMETRY_DISABLED=1
+ENV NODE_OPTIONS="--dns-result-order=ipv4first"
 
 RUN apt-get update -y \
   && apt-get install -y --no-install-recommends openssl ca-certificates curl \
@@ -26,7 +25,7 @@ WORKDIR /app
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY prisma/schema.prisma ./prisma/schema.prisma
-RUN pnpm install --frozen-lockfile
+RUN pnpm install --frozen-lockfile --network-concurrency=4 --fetch-retries=5
 
 # ------------------------------------------------------------------------------
 # Stage 2: Build de production Next.js (mode standalone)

@@ -1,4 +1,5 @@
 import { PrismaClient, RoleCode, ProductStatus } from "@prisma/client";
+import bcrypt from "bcryptjs";
 import { AUDITED_ARTICLES, CATALOG_CATEGORIES } from "../src/config/site";
 import { ROLE_DEFINITIONS } from "../src/lib/auth/rbac";
 import { ILLUSTRATIVE_BLUEPRINTS } from "../src/lib/media/blueprints";
@@ -285,6 +286,46 @@ async function main() {
             lowStockThreshold: 2,
           },
         });
+      }
+    }
+  }
+
+  // 6. Optional idempotent Owner bootstrap when SEED_OWNER_EMAIL & SEED_OWNER_PASSWORD are provided
+  const seedOwnerEmail = process.env.SEED_OWNER_EMAIL?.trim().toLowerCase();
+  const seedOwnerPassword = process.env.SEED_OWNER_PASSWORD?.trim();
+  if (seedOwnerEmail && seedOwnerPassword && seedOwnerPassword.length >= 8) {
+    const ownerRole = await prisma.role.findUnique({
+      where: { code: RoleCode.OWNER },
+    });
+    if (ownerRole) {
+      const existingOwner = await prisma.user.findUnique({
+        where: { email: seedOwnerEmail },
+      });
+      if (!existingOwner) {
+        const passwordHash = await bcrypt.hash(seedOwnerPassword, 12);
+        await prisma.user.create({
+          data: {
+            email: seedOwnerEmail,
+            name: "Propriétaire ZAPATA Shop",
+            passwordHash,
+            roleId: ownerRole.id,
+            isActive: true,
+            loyaltyAccount: {
+              create: {
+                pointsBalance: 0,
+                lifetimePoints: 0,
+                tier: "GOLD",
+              },
+            },
+          },
+        });
+        console.log(`Seeded initial OWNER account: ${seedOwnerEmail}`);
+      } else if (existingOwner.roleId !== ownerRole.id) {
+        await prisma.user.update({
+          where: { id: existingOwner.id },
+          data: { roleId: ownerRole.id, isActive: true },
+        });
+        console.log(`Promoted existing account to OWNER: ${seedOwnerEmail}`);
       }
     }
   }

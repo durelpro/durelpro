@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "pnpm db:generate && pnpm build",
+  "buildCommand": "node scripts/vercel-build.mjs",
   "regions": ["cdg1"],
   "functions": {
     "src/app/api/search/image/route.ts": {
