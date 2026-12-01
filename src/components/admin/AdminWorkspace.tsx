@@ -174,12 +174,26 @@ export function AdminWorkspace({
             vérifiées côté serveur et journalisées dans AuditLog.
           </p>
         </div>
-        <Link
-          href="/compte"
-          className="text-xs font-medium text-[var(--color-gold-text)] hover:underline"
-        >
-          ← Mon compte
-        </Link>
+        <div className="flex flex-wrap items-center gap-3 text-xs font-medium">
+          <Link
+            href="/livreur"
+            className="rounded-lg border border-[var(--color-border-strong)] px-3 py-1.5 text-[var(--color-fg)] hover:border-[var(--color-gold)]/50 hover:text-[var(--color-gold-text)]"
+          >
+            Portail Livreur →
+          </Link>
+          <Link
+            href="/"
+            className="rounded-lg border border-[var(--color-border-strong)] px-3 py-1.5 text-[var(--color-fg)] hover:border-[var(--color-gold)]/50 hover:text-[var(--color-gold-text)]"
+          >
+            Voir la boutique ↗
+          </Link>
+          <Link
+            href="/compte"
+            className="text-[var(--color-gold-text)] hover:underline"
+          >
+            ← Mon compte
+          </Link>
+        </div>
       </div>
 
       {banner && (

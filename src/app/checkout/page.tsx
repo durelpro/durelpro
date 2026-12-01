@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { ZapataLoader } from "@/components/ui/Loader";
 import { useToast } from "@/components/ui/Toast";
+import { LocationPickerMap } from "@/components/maps/LocationPickerMap";
 import { formatPrice } from "@/lib/currency";
 import type { CartSummary } from "@/services/cart";
 import { SHIPPING_OPTIONS } from "@/services/shipping";
@@ -68,6 +69,10 @@ function CheckoutContent() {
   const [city, setCity] = useState("Douala");
   const [neighborhood, setNeighborhood] = useState("");
   const [landmark, setLandmark] = useState("");
+  const [customerCoords, setCustomerCoords] = useState<{
+    lat: number;
+    lng: number;
+  } | null>(null);
   const [notes, setNotes] = useState("");
 
   // Step 3 & 4: Shipping & Payment
@@ -153,6 +158,8 @@ function CheckoutContent() {
           city,
           neighborhood,
           landmark,
+          customerLat: customerCoords?.lat ?? null,
+          customerLng: customerCoords?.lng ?? null,
           shippingMethod,
           paymentProvider,
           promoCode,
@@ -315,6 +322,11 @@ function CheckoutContent() {
                     value={landmark}
                     onChange={(e) => setLandmark(e.target.value)}
                     placeholder="Ex. Carrefour, immeuble, pharmacie proche..."
+                  />
+                  <LocationPickerMap
+                    cityHint={`${city} ${country}`}
+                    value={customerCoords}
+                    onChange={setCustomerCoords}
                   />
                   <Textarea
                     label="Instructions au livreur (optionnel)"

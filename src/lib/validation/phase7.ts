@@ -54,14 +54,20 @@ export const createProductImageAdminSchema = z.object({
     .string()
     .trim()
     .min(1)
-    .max(500)
+    .max(700_000, "L'image encodée est trop volumineuse.")
     .refine(
-      (v) => v.startsWith("/") || v.startsWith("https://"),
-      "L'URL de l'image doit commencer par / ou https://."
+      (v) =>
+        v.startsWith("/") ||
+        v.startsWith("https://") ||
+        /^data:image\/(webp|jpeg|jpg|png|avif);base64,[A-Za-z0-9+/=]+$/.test(v),
+      "L'URL de l'image doit commencer par /, https:// ou provenir de l'upload photo."
     ),
   alt: z.string().trim().min(2).max(200),
   colorName: z.string().trim().max(60).nullable().optional(),
   variantId: z.string().trim().min(1).nullable().optional(),
+  width: z.number().int().positive().nullable().optional(),
+  height: z.number().int().positive().nullable().optional(),
+  sha256: z.string().trim().max(64).nullable().optional(),
   isPrimary: z.boolean().default(false),
   isAiGenerated: z.boolean().default(false),
   qualityAlert: z.string().trim().max(300).nullable().optional(),

@@ -141,9 +141,30 @@ export async function createProductWithVariants(
             },
           })),
         },
+        ...(input.images && input.images.length > 0
+          ? {
+              images: {
+                create: input.images.map((img, idx) => {
+                  const hasExplicitPrimary = input.images?.some((item) => item.isPrimary);
+                  return {
+                    url: img.url,
+                    alt: img.alt,
+                    colorName: img.colorName ?? null,
+                    width: img.width ?? null,
+                    height: img.height ?? null,
+                    sha256: img.sha256 ?? null,
+                    isPrimary: hasExplicitPrimary ? img.isPrimary : idx === 0,
+                    isAiGenerated: img.isAiGenerated,
+                    sortOrder: idx,
+                  };
+                }),
+              },
+            }
+          : {}),
       },
       include: {
         category: true,
+        images: { orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }] },
         variants: { include: { inventory: true } },
       },
     });
@@ -154,7 +175,11 @@ export async function createProductWithVariants(
         action: "PRODUCT_CREATED",
         entity: "Product",
         entityId: product.id,
-        metadata: { slug: product.slug, variantCount: product.variants.length },
+        metadata: {
+          slug: product.slug,
+          variantCount: product.variants.length,
+          imageCount: product.images.length,
+        },
       },
     });
 

@@ -55,6 +55,8 @@ export const createOrderSchema = z.object({
     .min(2, "Quartier requis.")
     .max(120),
   landmark: z.string().trim().max(200).optional().or(z.literal("")),
+  customerLat: z.number().finite().min(-90).max(90).nullable().optional(),
+  customerLng: z.number().finite().min(-180).max(180).nullable().optional(),
   shippingMethod: z.enum(SHIPPING_METHODS),
   paymentProvider: z.enum(PAYMENT_PROVIDERS),
   promoCode: z.string().trim().max(32).optional().or(z.literal("")),

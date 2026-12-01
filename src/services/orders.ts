@@ -179,6 +179,12 @@ export async function createOrderFromCart(
     const totalXaf = afterDiscount + shippingXaf;
 
     // 5. Persist Address for authenticated users
+    const hasCustomerCoords =
+      typeof input.customerLat === "number" &&
+      typeof input.customerLng === "number" &&
+      Number.isFinite(input.customerLat) &&
+      Number.isFinite(input.customerLng);
+
     let addressId: string | null = null;
     if (identity.userId) {
       const address = await tx.address.create({
@@ -191,6 +197,8 @@ export async function createOrderFromCart(
           city: input.city,
           neighborhood: input.neighborhood,
           landmark: input.landmark || null,
+          lat: hasCustomerCoords ? input.customerLat : null,
+          lng: hasCustomerCoords ? input.customerLng : null,
         },
       });
       addressId = address.id;
@@ -248,10 +256,14 @@ export async function createOrderFromCart(
           create: {
             status: "PENDING_ASSIGNMENT",
             hasLiveGps: false,
+            customerLat: hasCustomerCoords ? input.customerLat : null,
+            customerLng: hasCustomerCoords ? input.customerLng : null,
             trackingHistory: [
               {
                 status: "RECEIVED",
-                label: "Commande reçue et enregistrée",
+                label: hasCustomerCoords
+                  ? "Commande reçue avec position client épinglée sur la carte"
+                  : "Commande reçue et enregistrée",
                 timestamp: nowIso,
               },
             ],

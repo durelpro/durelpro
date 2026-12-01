@@ -37,6 +37,30 @@ export const variantInputSchema = z.object({
   lowStockThreshold: z.number().int().min(0).default(3),
 });
 
+export const productImageUrlSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(700_000, "L'image encodée est trop volumineuse (max 500 Ko après optimisation).")
+  .refine(
+    (v) =>
+      v.startsWith("/") ||
+      v.startsWith("https://") ||
+      /^data:image\/(webp|jpeg|jpg|png|avif);base64,[A-Za-z0-9+/=]+$/.test(v),
+    "L'URL de l'image doit commencer par /, https:// ou provenir de l'upload photo."
+  );
+
+export const productImageInputSchema = z.object({
+  url: productImageUrlSchema,
+  alt: z.string().trim().min(2).max(200),
+  colorName: z.string().trim().max(60).nullable().optional(),
+  width: z.number().int().positive().nullable().optional(),
+  height: z.number().int().positive().nullable().optional(),
+  sha256: z.string().trim().max(64).nullable().optional(),
+  isPrimary: z.boolean().default(false),
+  isAiGenerated: z.boolean().default(false),
+});
+
 export const createProductSchema = z.object({
   slug: z
     .string()
@@ -55,6 +79,7 @@ export const createProductSchema = z.object({
   isFeatured: z.boolean().default(false),
   categoryId: z.string().cuid(),
   variants: z.array(variantInputSchema).min(1, "Au moins une variante est requise."),
+  images: z.array(productImageInputSchema).max(12).optional(),
 });
 
 export const adjustInventorySchema = z.object({

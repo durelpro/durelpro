@@ -365,6 +365,8 @@ model Address {
   neighborhood String
   landmark     String?
   streetLine   String?
+  lat          Float?
+  lng          Float?
   isDefault    Boolean  @default(false)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -580,6 +582,8 @@ model Delivery {
   hasLiveGps         Boolean        @default(false)
   lastKnownLat       Float?
   lastKnownLng       Float?
+  customerLat        Float?
+  customerLng        Float?
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt
 

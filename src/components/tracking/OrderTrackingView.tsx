@@ -41,6 +41,7 @@ export interface TrackingViewData {
     incidentNote: string | null;
     hasLiveGps: boolean;
     gps: { lat: number; lng: number } | null;
+    customerLocation?: { lat: number; lng: number } | null;
     trackingHistory: Array<{ status: string; at: string; note: string }>;
   } | null;
   referenceHub: DeliveryZoneHub;
@@ -247,6 +248,7 @@ export function OrderTrackingView({ initialTracking }: OrderTrackingViewProps) {
               referenceHub={tracking.referenceHub}
               hasLiveGps={tracking.delivery?.hasLiveGps ?? false}
               gps={tracking.delivery?.gps ?? null}
+              customerLocation={tracking.delivery?.customerLocation ?? null}
               shippingSummary={tracking.shippingSummary}
             />
           </CardContent>

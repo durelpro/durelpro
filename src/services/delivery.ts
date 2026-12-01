@@ -131,6 +131,11 @@ export async function getOrderTrackingDetails(
       typeof delivery.lastKnownLat === "number" &&
       typeof delivery.lastKnownLng === "number"
   );
+  const hasCustomerLocation = Boolean(
+    delivery &&
+      typeof delivery.customerLat === "number" &&
+      typeof delivery.customerLng === "number"
+  );
 
   return {
     orderNumber: order.orderNumber,
@@ -164,6 +169,13 @@ export async function getOrderTrackingDetails(
                 lng: delivery.lastKnownLng as number,
               }
             : null,
+          customerLocation:
+            isOwner && hasCustomerLocation
+              ? {
+                  lat: delivery.customerLat as number,
+                  lng: delivery.customerLng as number,
+                }
+              : null,
           trackingHistory: parseTrackingHistory(delivery.trackingHistory),
         }
       : null,
@@ -192,6 +204,15 @@ export async function listCourierDeliveries(
           shippingSummary: true,
           totalXaf: true,
           notes: true,
+          items: {
+            select: {
+              id: true,
+              productName: true,
+              colorName: true,
+              size: true,
+              quantity: true,
+            },
+          },
           _count: { select: { items: true } },
         },
       },
@@ -212,6 +233,10 @@ export async function listCourierDeliveries(
     hasLiveGps: d.hasLiveGps,
     lastKnownLat: d.lastKnownLat,
     lastKnownLng: d.lastKnownLng,
+    customerLocation:
+      typeof d.customerLat === "number" && typeof d.customerLng === "number"
+        ? { lat: d.customerLat, lng: d.customerLng }
+        : null,
     trackingHistory: parseTrackingHistory(d.trackingHistory),
     referenceHub: resolveReferenceHub(d.order.shippingSummary),
     order: {
@@ -224,6 +249,7 @@ export async function listCourierDeliveries(
       totalXaf: d.order.totalXaf,
       notes: d.order.notes,
       itemCount: d.order._count.items,
+      items: d.order.items,
     },
   }));
 }

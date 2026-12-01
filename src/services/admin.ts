@@ -442,6 +442,9 @@ export async function addProductImageAdmin(
         url: input.url,
         alt: input.alt,
         colorName: input.colorName ?? null,
+        width: input.width ?? null,
+        height: input.height ?? null,
+        sha256: input.sha256 ?? null,
         isPrimary: input.isPrimary,
         isAiGenerated: input.isAiGenerated,
         qualityAlert: input.qualityAlert ?? null,
@@ -450,12 +453,37 @@ export async function addProductImageAdmin(
 
     await recordAudit(tx, actorId, "PRODUCT_IMAGE_ADDED", "ProductImage", image.id, {
       productId,
-      url: image.url,
+      url: image.url.startsWith("data:") ? "inline-webp" : image.url,
       isAiGenerated: image.isAiGenerated,
       isPrimary: image.isPrimary,
     });
 
     return image;
+  }, TX_OPTIONS);
+}
+
+export async function setPrimaryProductImageAdmin(imageId: string, actorId: string) {
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.productImage.findUnique({ where: { id: imageId } });
+    if (!existing) {
+      throw new AdminOperationError("Image produit introuvable.", 404);
+    }
+
+    await tx.productImage.updateMany({
+      where: { productId: existing.productId },
+      data: { isPrimary: false },
+    });
+
+    const updated = await tx.productImage.update({
+      where: { id: imageId },
+      data: { isPrimary: true },
+    });
+
+    await recordAudit(tx, actorId, "PRODUCT_IMAGE_SET_PRIMARY", "ProductImage", imageId, {
+      productId: existing.productId,
+    });
+
+    return updated;
   }, TX_OPTIONS);
 }
 
@@ -469,7 +497,7 @@ export async function deleteProductImageAdmin(imageId: string, actorId: string) 
     await tx.productImage.delete({ where: { id: imageId } });
     await recordAudit(tx, actorId, "PRODUCT_IMAGE_DELETED", "ProductImage", imageId, {
       productId: existing.productId,
-      url: existing.url,
+      url: existing.url.startsWith("data:") ? "inline-webp" : existing.url,
     });
     return { deleted: true };
   }, TX_OPTIONS);
