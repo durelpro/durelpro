@@ -5,6 +5,9 @@
   "buildCommand": "node scripts/vercel-build.mjs",
   "regions": ["cdg1"],
   "functions": {
+    "src/app/api/auth/forgot-password/route.ts": {
+      "maxDuration": 20
+    },
     "src/app/api/search/image/route.ts": {
       "maxDuration": 30
     },

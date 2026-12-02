@@ -11,7 +11,25 @@ Le fichier modèle [`.env.example`](../.env.example) doit toujours rester synchr
 | --- | --- | --- | --- |
 | `DATABASE_URL` | Serveur | `postgresql://user:pass@host:5432/zapata_shop?schema=public` | Chaîne de connexion PostgreSQL (ajouter `?sslmode=require` en production) |
 | `AUTH_SECRET` | Serveur | *(généré via `openssl rand -base64 32`)* | Secret cryptographique Auth.js v5 pour signer les jetons JWT de session |
-| `NEXT_PUBLIC_APP_URL` | Public | `https://zapatashop.cm` | URL canonique utilisée pour SEO (`sitemap.xml`, `robots.txt`) et liens partagés |
+| `NEXT_PUBLIC_APP_URL` | Public | `https://zapatashop.cm` | URL canonique utilisée pour SEO (`sitemap.xml`, `robots.txt`) et liens de réinitialisation |
+
+---
+
+## 1b. E-mails transactionnels (réinitialisation de mot de passe)
+
+Configurer **un** des trois fournisseurs ci-dessous pour que les e-mails de réinitialisation (`/mot-de-passe-oublie`) soient réellement délivrés dans la boîte mail des utilisateurs (ex. Gmail SMTP avec mot de passe d'application, Brevo, ou Resend) :
+
+| Variable | Portée | Exemple | Description |
+| --- | --- | --- | --- |
+| `EMAIL_PROVIDER` | Serveur | *(auto)* | Optionnel (`resend`, `brevo`, `smtp`) — auto-détecté si omis |
+| `EMAIL_FROM` | Serveur | `ZAPATA Shop <votre-email@gmail.com>` | Adresse expéditeur (obligatoire pour Brevo ; déduite de `SMTP_USER` si SMTP) |
+| `RESEND_API_KEY` | Serveur | `re_...` | Clé API Resend (recommandé sur domaine vérifié) |
+| `BREVO_API_KEY` | Serveur | `xkeysib-...` | Clé API Brevo (fonctionne aussi avec une adresse expéditeur Gmail vérifiée) |
+| `SMTP_HOST` | Serveur | `smtp.gmail.com` | Serveur SMTP (Gmail, Outlook, OVH, Zoho, Mailtrap…) |
+| `SMTP_PORT` | Serveur | `465` ou `587` | Port SMTP (`465` = SSL/TLS implicite, `587` = STARTTLS) |
+| `SMTP_SECURE` | Serveur | `true` (port 465) / `false` (port 587) | TLS implicite ou négociation STARTTLS |
+| `SMTP_USER` | Serveur | `votre-email@gmail.com` | Identifiant / e-mail du compte SMTP |
+| `SMTP_PASS` | Serveur | *(mot de passe d'application)* | Mot de passe SMTP ou mot de passe d'application Gmail (16 caractères) |
 
 ---
 

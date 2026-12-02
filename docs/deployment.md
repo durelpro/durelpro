@@ -81,16 +81,25 @@ Vercel exécute l'application en Serverless (sans conteneur PostgreSQL local). P
    - `AUTH_TRUST_HOST` : `true`
    - `NEXT_PUBLIC_APP_URL` : `https://<votre-projet>.vercel.app` (ou votre domaine personnalisé)
    - `PAYMENT_MODE` : `sandbox` (puis `production` une fois les clés marchandes configurées)
+   - **E-mails transactionnels (obligatoire pour « Mot de passe oublié »)** — choisir **une** option :
+     - *Option A — SMTP Gmail (le plus rapide sans nom de domaine)* : `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_SECURE=true`, `SMTP_USER=votre-email@gmail.com`, `SMTP_PASS=<mot-de-passe-application-google-16-caracteres>`, `EMAIL_FROM=ZAPATA Shop <votre-email@gmail.com>`
+     - *Option B — Brevo* : `BREVO_API_KEY=<votre-cle-brevo>`, `EMAIL_FROM=ZAPATA Shop <votre-email-verifie>`
+     - *Option C — Resend* : `RESEND_API_KEY=<votre-cle-resend>`, `EMAIL_FROM=ZAPATA Shop <no-reply@votre-domaine.com>`
    - Variables optionnelles : `NEXT_PUBLIC_WHATSAPP_NUMBER`, `GEMINI_API_KEY` / `OPENAI_API_KEY`, clés paiements (`ORANGE_MONEY_*`, `MTN_MOMO_*`, `STRIPE_*`), `CLOUDINARY_*`, `SENTRY_DSN`.
-3. **Appliquer les migrations et amorcer la base distante** (une seule fois depuis votre poste ou CI) :
+3. **Garantir un accès toujours public sur Vercel** :
+   - Ouvrir *Project Settings → Deployment Protection* sur Vercel.
+   - Vérifier que **Vercel Authentication** est désactivé pour la production (ou mis sur *Only Preview Deployments* / *Disabled*) afin que tout visiteur accède directement au site public sans écran de connexion Vercel.
+   - Utiliser l'URL de production (`https://<votre-projet>.vercel.app` ou votre domaine personnalisé) plutôt qu'une URL de preview temporaire.
+4. **Appliquer les migrations et amorcer la base distante** (une seule fois depuis votre poste ou CI) :
    ```bash
    DATABASE_URL="postgresql://..." pnpm db:migrate:deploy
    DATABASE_URL="postgresql://..." SEED_OWNER_EMAIL="owner@zapatashop.cm" SEED_OWNER_PASSWORD="<mot-de-passe-fort>" pnpm db:seed
    ```
-4. **Déployer en production** : chaque push sur `main` déclenche automatiquement un déploiement HTTPS public sur Vercel.
-5. **Vérifier après déploiement** :
-   - `GET https://<votre-domaine>/api/health` → `200 OK` (`database: "connected"`)
+5. **Déployer en production** : chaque push sur `main` déclenche automatiquement un déploiement HTTPS public sur Vercel.
+6. **Vérifier après déploiement** :
+   - `GET https://<votre-domaine>/api/health` → `200 OK` (`database: "connected"`, `email.configured: true`)
    - `GET https://<votre-domaine>/api/articles/1.jpg` → `200 OK` (photos originales incluses via `outputFileTracingIncludes`)
+   - Tester `/mot-de-passe-oublie` → réception de l'e-mail puis ouverture de `/reinitialiser-mot-de-passe?token=...`
    - Connexion sur `/connexion` puis configuration boutique dans `/admin` (tarifs réels des 10 articles originaux, numéro WhatsApp, livraison, paiements).
 
 ---

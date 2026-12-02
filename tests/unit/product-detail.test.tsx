@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { ProductDetailClient } from "@/components/product/ProductDetailClient";
@@ -102,10 +102,12 @@ describe("Phase 4 ProductDetailClient (Color → Image/Variant/Stock sync & moda
 
     expect(screen.getByText("JMW-BLK-43")).toBeInTheDocument();
     expect(screen.getByText(/Stock : 2/)).toBeInTheDocument();
-    expect(screen.getByTestId("active-product-image")).toHaveAttribute(
-      "alt",
-      "Mocassin Noir"
-    );
+    await waitFor(() => {
+      expect(screen.getByTestId("active-product-image")).toHaveAttribute(
+        "alt",
+        "Mocassin Noir"
+      );
+    });
 
     // WhatsApp link includes updated contextual color and SKU
     const waLink = screen.getByRole("link", { name: /WhatsApp/i });

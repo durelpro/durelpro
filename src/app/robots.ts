@@ -1,17 +1,8 @@
 import type { MetadataRoute } from "next";
-
-function resolveBaseUrl(): string {
-  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
-  if (configured) return configured.replace(/\/$/, "");
-  const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
-  if (vercelProd) return `https://${vercelProd.replace(/\/$/, "")}`;
-  const vercelPreview = process.env.VERCEL_URL?.trim();
-  if (vercelPreview) return `https://${vercelPreview.replace(/\/$/, "")}`;
-  return "http://localhost:3000";
-}
+import { resolveAppBaseUrl } from "@/lib/url";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = resolveBaseUrl();
+  const baseUrl = resolveAppBaseUrl();
   return {
     rules: [
       {
@@ -25,10 +16,11 @@ export default function robots(): MetadataRoute.Robots {
           "/compte",
           "/compte/",
           "/fidelite",
+          "/reinitialiser-mot-de-passe",
           "/api/",
         ],
       },
     ],
-    sitemap: `${baseUrl.replace(/\/$/, "")}/sitemap.xml`,
+    sitemap: `${baseUrl}/sitemap.xml`,
   };
 }

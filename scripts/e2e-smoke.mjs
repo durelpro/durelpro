@@ -56,6 +56,7 @@ async function run() {
       "/connexion",
       "/inscription",
       "/mot-de-passe-oublie",
+      "/reinitialiser-mot-de-passe",
       "/offline",
       "/categories/baskets",
       "/categories/chaussures-luxe",

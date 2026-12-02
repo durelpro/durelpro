@@ -1,5 +1,11 @@
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
+function firstHeaderValue(value: string | null): string | null {
+  if (!value) return null;
+  const first = value.split(",")[0]?.trim();
+  return first ? first : null;
+}
+
 /**
  * Verifies same-origin for browser state-changing API requests (defense-in-depth CSRF guard).
  * Allows server-to-server requests without an Origin header (e.g., signed webhooks or curl).
@@ -19,8 +25,8 @@ export function isAllowedCsrfOrigin(request: {
   }
 
   const host =
-    request.headers.get("x-forwarded-host") ??
-    request.headers.get("host") ??
+    firstHeaderValue(request.headers.get("x-forwarded-host")) ??
+    firstHeaderValue(request.headers.get("host")) ??
     new URL(request.url).host;
 
   try {

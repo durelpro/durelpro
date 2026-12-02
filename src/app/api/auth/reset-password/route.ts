@@ -8,6 +8,69 @@ import {
   getClientIp,
 } from "@/lib/security/rate-limit";
 
+export async function GET(request: Request) {
+  const rl = checkRateLimit({
+    key: `reset-pw-check:${getClientIp(request)}`,
+    limit: 20,
+    windowMs: 15 * 60 * 1000,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { valid: false, error: "Trop de vérifications. Patientez quelques minutes." },
+      { status: 429, headers: buildRateLimitHeaders(rl) }
+    );
+  }
+
+  try {
+    const url = new URL(request.url);
+    const token = url.searchParams.get("token")?.trim() ?? "";
+
+    if (token.length < 32) {
+      return NextResponse.json(
+        { valid: false, error: "Lien de réinitialisation invalide." },
+        { status: 400 }
+      );
+    }
+
+    const tokenHash = hashToken(token);
+    const resetRecord = await prisma.passwordResetToken.findUnique({
+      where: { tokenHash },
+      select: { id: true, usedAt: true, expiresAt: true },
+    });
+
+    if (
+      !resetRecord ||
+      resetRecord.usedAt !== null ||
+      resetRecord.expiresAt < new Date()
+    ) {
+      return NextResponse.json(
+        {
+          valid: false,
+          error: "Ce lien de réinitialisation est invalide ou a expiré.",
+        },
+        { status: 400 }
+      );
+    }
+
+    return NextResponse.json(
+      {
+        valid: true,
+        expiresAt: resetRecord.expiresAt.toISOString(),
+      },
+      {
+        status: 200,
+        headers: { "Cache-Control": "private, no-store, max-age=0" },
+      }
+    );
+  } catch (error) {
+    console.error("GET /api/auth/reset-password error:", error);
+    return NextResponse.json(
+      { valid: false, error: "Impossible de vérifier le lien pour le moment." },
+      { status: 500 }
+    );
+  }
+}
+
 export async function POST(request: Request) {
   const rl = checkRateLimit({
     key: `reset-pw:${getClientIp(request)}`,
@@ -52,15 +115,16 @@ export async function POST(request: Request) {
     }
 
     const newPasswordHash = await hashPassword(parsed.data.password);
+    const now = new Date();
 
     await prisma.$transaction([
       prisma.user.update({
         where: { id: resetRecord.userId },
         data: { passwordHash: newPasswordHash },
       }),
-      prisma.passwordResetToken.update({
-        where: { id: resetRecord.id },
-        data: { usedAt: new Date() },
+      prisma.passwordResetToken.updateMany({
+        where: { userId: resetRecord.userId, usedAt: null },
+        data: { usedAt: now },
       }),
       prisma.auditLog.create({
         data: {

@@ -25,7 +25,7 @@ WORKDIR /app
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY prisma/schema.prisma ./prisma/schema.prisma
-RUN pnpm install --frozen-lockfile --network-concurrency=4 --fetch-retries=5
+RUN pnpm install --frozen-lockfile --network-concurrency=4
 
 # ------------------------------------------------------------------------------
 # Stage 2: Build de production Next.js (mode standalone)

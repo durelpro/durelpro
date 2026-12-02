@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
+import { getEmailTransportStatus } from "@/lib/email/mailer";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   const timestamp = new Date().toISOString();
+  const emailStatus = getEmailTransportStatus();
 
   try {
     await prisma.$queryRaw`SELECT 1`;
@@ -13,6 +15,10 @@ export async function GET() {
         status: "ok",
         service: "zapata-shop",
         database: "connected",
+        email: {
+          configured: emailStatus.configured,
+          provider: emailStatus.provider,
+        },
         timestamp,
       },
       {
@@ -28,6 +34,10 @@ export async function GET() {
         status: "degraded",
         service: "zapata-shop",
         database: "disconnected",
+        email: {
+          configured: emailStatus.configured,
+          provider: emailStatus.provider,
+        },
         timestamp,
       },
       {
