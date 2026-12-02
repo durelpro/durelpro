@@ -100,7 +100,7 @@ export default function PanierPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-12 sm:px-6 lg:px-10">
       <header className="space-y-2">
-        <Badge variant="gold">PANIER PERSISTANT · CALCUL SERVEUR</Badge>
+        <Badge variant="gold">MAISON ZAPATA · PANIER</Badge>
         <h1 className="font-display text-4xl font-semibold text-[var(--color-fg)]">
           Votre Panier ({cart?.itemCount ?? 0})
         </h1>
@@ -220,7 +220,7 @@ export default function PanierPage() {
           <div className="lg:col-span-4">
             <Card variant="luxury" className="sticky top-24 space-y-5">
               <CardHeader className="mb-0">
-                <CardTitle>Récapitulatif serveur</CardTitle>
+                <CardTitle>Récapitulatif</CardTitle>
               </CardHeader>
 
               <CardContent className="space-y-4">

@@ -1,11 +1,32 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { ServiceWorkerRegistrar } from "@/components/pwa/ServiceWorkerRegistrar";
 import { ZapataBotWidget } from "@/components/bot/ZapataBotWidget";
+import {
+  PageTransition,
+  ScrollProgressBar,
+} from "@/components/motion/MotionPrimitives";
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
+  display: "swap",
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -31,17 +52,23 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#09090B" },
+    { media: "(prefers-color-scheme: dark)", color: "#070709" },
     { media: "(prefers-color-scheme: light)", color: "#F6F2EA" },
   ],
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="fr" data-theme="dark" suppressHydrationWarning>
-      <body className="flex min-h-dvh flex-col antialiased">
+    <html
+      lang="fr"
+      data-theme="dark"
+      suppressHydrationWarning
+      className={`${cormorant.variable} ${jakarta.variable}`}
+    >
+      <body className="flex min-h-dvh flex-col antialiased selection:bg-[var(--color-gold)] selection:text-[#070709]">
         <AppProviders>
           <a
             href="#main-content"
@@ -49,13 +76,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           >
             Aller au contenu principal
           </a>
+          <ScrollProgressBar />
           <ServiceWorkerRegistrar />
           <Header />
           <main id="main-content" className="flex-1">
-            {children}
+            <PageTransition>{children}</PageTransition>
           </main>
           <ZapataBotWidget />
           <Footer />
+          <MobileBottomNav />
         </AppProviders>
       </body>
     </html>

@@ -37,11 +37,11 @@ export const enDictionary: Dictionary = {
     titleAccent: "the Night.",
     subtitle:
       "A curated selection of sought-after sneakers, artisanal footwear, contemporary ready-to-wear and modern African tailoring — crafted for Cameroon, Africa and Europe.",
-    ctaCatalogue: "Explore audited pieces",
+    ctaCatalogue: "Explore the wardrobe",
     ctaDesignSystem: "Explore brand identity",
     marketsLabel: "Markets served",
     marketsValue: "Cameroon · Africa · Europe",
-    currencyNote: "Native XAF pricing (zero decimals) · Administrable EUR/USD conversion",
+    currencyNote: "Native XAF pricing · Live EUR/USD conversion",
   },
   pillars: {
     heading: "Built for real Cameroonian & international commerce",
@@ -155,7 +155,7 @@ export const enDictionary: Dictionary = {
       "Europe (EUR)",
       "International (USD)",
     ],
-    legalNote: "Phase 1 Architecture · Foundations, Identity & Design System",
+    legalNote: "House of ZAPATA · Douala · Yaoundé · Paris",
     copyright: "ZAPATA Shop. All rights reserved.",
   },
 };

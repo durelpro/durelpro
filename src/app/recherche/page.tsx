@@ -223,7 +223,7 @@ export default function RecherchePage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Ex. Air Max Dn, J.M. Weston, Ndop, Noir, Oud..."
-              className="min-h-12 w-full rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] pr-4 pl-10 text-sm text-[var(--color-fg)] focus:border-[var(--color-gold)]"
+              className="min-h-12 w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-bg-subtle)] pr-4 pl-10 text-base text-[var(--color-fg)] focus:border-[var(--color-gold)] sm:text-sm"
             />
           </div>
 
@@ -428,34 +428,34 @@ export default function RecherchePage() {
           <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--color-fg-muted)]">
             {results.length} pièce(s) trouvée(s)
           </p>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
             {results.map((item) => (
               <Card
                 key={item.id}
                 variant={item.isAiGenerated ? "default" : "luxury"}
-                className="flex flex-col overflow-hidden p-0"
+                className="group flex flex-col overflow-hidden p-0 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--color-gold-border)] hover:shadow-[var(--shadow-elevated)]"
               >
                 {item.imageUrl && (
                   <Link
                     href={`/produit/${item.slug}`}
-                    className="relative block aspect-square overflow-hidden bg-[var(--color-bg-subtle)]"
+                    className="relative block aspect-[4/5] overflow-hidden bg-[var(--color-bg-subtle)]"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={item.imageUrl}
                       alt={item.name}
                       loading="lazy"
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     />
-                    <div className="absolute top-3 left-3">
+                    <div className="absolute top-2 left-2 sm:top-3 sm:left-3">
                       {item.isAiGenerated ? (
-                        <Badge variant="illustrative">
-                          <Sparkles className="h-3 w-3" aria-hidden="true" />
+                        <Badge variant="illustrative" className="backdrop-blur-md px-2 py-0.5 text-[9px] sm:px-2.5 sm:py-1 sm:text-[10px]">
+                          <Sparkles className="h-2.5 w-2.5 sm:h-3 sm:w-3" aria-hidden="true" />
                           Visuel illustratif
                         </Badge>
                       ) : (
-                        <Badge variant="success">
-                          <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                        <Badge variant="success" className="backdrop-blur-md px-2 py-0.5 text-[9px] sm:px-2.5 sm:py-1 sm:text-[10px]">
+                          <CheckCircle2 className="h-2.5 w-2.5 sm:h-3 sm:w-3" aria-hidden="true" />
                           Photo réelle
                         </Badge>
                       )}
@@ -463,12 +463,12 @@ export default function RecherchePage() {
                   </Link>
                 )}
 
-                <div className="flex flex-1 flex-col p-5">
-                  <CardHeader className="mb-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-camel)]">
-                      {item.brand} · {item.categoryNameFr}
+                <div className="flex flex-1 flex-col p-3 sm:p-5">
+                  <CardHeader className="mb-1.5 sm:mb-2">
+                    <span className="truncate text-[9px] font-semibold uppercase tracking-[0.18em] text-[var(--color-camel)] sm:text-[11px]">
+                      {item.brand}
                     </span>
-                    <CardTitle className="text-lg">
+                    <CardTitle className="line-clamp-2 text-sm sm:text-lg">
                       <Link
                         href={`/produit/${item.slug}`}
                         className="hover:text-[var(--color-gold-text)]"
@@ -489,18 +489,18 @@ export default function RecherchePage() {
                         <span
                           key={c.name}
                           title={c.name}
-                          className="h-4 w-4 rounded-full border border-white/25"
+                          className="h-3.5 w-3.5 rounded-full border border-white/25 sm:h-4 sm:w-4"
                           style={{ backgroundColor: c.hex }}
                         />
                       ))}
                     </div>
                   </CardContent>
 
-                  <CardFooter className="mt-4 pt-3 text-xs">
+                  <CardFooter className="mt-3 pt-2.5 text-[11px] sm:mt-4 sm:pt-3 sm:text-xs">
                     <span className="font-semibold text-[var(--color-gold-text)]">
                       {item.minPriceXaf && item.minPriceXaf > 0
                         ? formatPrice(item.minPriceXaf, currency, locale)
-                        : "Tarif FCFA à définir"}
+                        : "Sur demande"}
                     </span>
                     <span className="text-[var(--color-fg-muted)]">
                       Stock : {item.totalAvailableStock}

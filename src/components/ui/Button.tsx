@@ -18,15 +18,15 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-[var(--color-gold)] text-[#09090B] font-semibold hover:brightness-110 active:scale-[0.99] shadow-[var(--shadow-gold-glow)]",
+    "gold-shine-btn bg-[var(--color-gold)] text-[#070709] font-semibold hover:brightness-110 active:scale-[0.97] shadow-[var(--shadow-gold-glow)]",
   secondary:
-    "bg-[var(--color-surface-elevated)] text-[var(--color-fg)] border border-[var(--color-border-strong)] hover:border-[var(--color-gold-border)] hover:bg-[var(--color-surface)]",
+    "bg-[var(--color-surface-elevated)] text-[var(--color-fg)] border border-[var(--color-border-strong)] hover:border-[var(--color-gold-border)] hover:bg-[var(--color-surface)] active:scale-[0.98]",
   outline:
-    "bg-transparent text-[var(--color-gold-text)] border border-[var(--color-gold-border)] hover:bg-[var(--color-gold-soft)]",
+    "bg-transparent text-[var(--color-gold-text)] border border-[var(--color-gold-border)] hover:bg-[var(--color-gold-soft)] active:scale-[0.98]",
   ghost:
-    "bg-transparent text-[var(--color-fg)] hover:bg-[var(--color-surface-elevated)]",
+    "bg-transparent text-[var(--color-fg)] hover:bg-[var(--color-surface-elevated)] active:scale-[0.98]",
   danger:
-    "bg-[var(--color-danger)] text-white hover:brightness-110",
+    "bg-[var(--color-danger)] text-white hover:brightness-110 active:scale-[0.98]",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -56,7 +56,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={disabled || isLoading}
         aria-busy={isLoading || undefined}
         className={cn(
-          "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
+          "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl font-medium transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50",
           VARIANT_CLASSES[variant],
           SIZE_CLASSES[size],
           className

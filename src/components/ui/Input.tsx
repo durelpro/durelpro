@@ -30,7 +30,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         aria-invalid={Boolean(error) || undefined}
         aria-describedby={error ? errorId : helperText ? helperId : undefined}
         className={cn(
-          "min-h-11 w-full rounded-lg border bg-[var(--color-bg-subtle)] px-3.5 text-sm text-[var(--color-fg)] placeholder:text-[var(--color-fg-muted)]/60 transition-colors",
+          "min-h-11 w-full rounded-xl border bg-[var(--color-bg-subtle)] px-3.5 text-base text-[var(--color-fg)] placeholder:text-[var(--color-fg-muted)]/60 transition-colors sm:text-sm",
           error
             ? "border-[var(--color-danger)]"
             : "border-[var(--color-border-strong)] focus:border-[var(--color-gold)]",

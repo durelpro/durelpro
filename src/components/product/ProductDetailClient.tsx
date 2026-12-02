@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -18,6 +19,7 @@ import {
   ZoomIn,
 } from "lucide-react";
 import { usePreferences } from "@/components/providers/AppProviders";
+import { LUXURY_EASE } from "@/components/motion/MotionPrimitives";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
@@ -457,9 +459,9 @@ export function ProductDetailClient({
       : null;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-16 px-4 py-10 sm:px-6 lg:px-10">
+    <div className="mx-auto max-w-7xl space-y-12 px-4 py-6 pb-20 sm:space-y-16 sm:px-6 sm:py-10 md:pb-10 lg:px-10">
       {/* Breadcrumb */}
-      <nav aria-label="Fil d'Ariane" className="flex flex-wrap items-center gap-2 text-xs text-[var(--color-fg-muted)]">
+      <nav aria-label="Fil d'Ariane" className="no-scrollbar flex items-center gap-2 overflow-x-auto whitespace-nowrap text-xs text-[var(--color-fg-muted)]">
         <Link href="/" className="hover:text-[var(--color-gold-text)]">
           Accueil
         </Link>
@@ -475,43 +477,52 @@ export function ProductDetailClient({
           {locale === "fr" ? product.category.nameFr : product.category.nameEn}
         </Link>
         <span>/</span>
-        <span className="text-[var(--color-fg)]">{product.name}</span>
+        <span className="truncate text-[var(--color-fg)]">{product.name}</span>
       </nav>
 
       {/* Main Product Grid */}
-      <div className="grid gap-10 lg:grid-cols-12">
-        {/* Left: Zoomable Gallery */}
-        <div className="space-y-4 lg:col-span-6">
+      <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
+        {/* Left: Animated Zoomable Gallery */}
+        <div className="space-y-3 sm:space-y-4 lg:col-span-6">
           <div
-            className="relative aspect-[4/4] w-full overflow-hidden rounded-2xl border border-[var(--color-gold-border)] bg-[var(--color-surface)] bg-cover bg-center"
+            className="relative aspect-[4/5] w-full overflow-hidden rounded-3xl border border-[var(--color-gold-border)]/80 bg-[var(--color-surface)] bg-cover bg-center shadow-[var(--shadow-elevated)] sm:aspect-[4/4] sm:rounded-2xl"
             style={
               activeImage?.lqipDataUri
                 ? { backgroundImage: `url(${activeImage.lqipDataUri})` }
                 : undefined
             }
           >
-            {activeImage && (
-              <picture>
-                {activeImage.avifUrl && (
-                  <source srcSet={activeImage.avifUrl} type="image/avif" />
-                )}
-                <img
-                  data-testid="active-product-image"
-                  src={activeImage.url}
-                  alt={activeImage.alt}
-                  className="h-full w-full object-cover"
-                />
-              </picture>
-            )}
+            <AnimatePresence mode="wait">
+              {activeImage && (
+                <motion.picture
+                  key={activeImage.id}
+                  initial={{ opacity: 0, scale: 1.03 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.99 }}
+                  transition={{ duration: 0.3, ease: LUXURY_EASE }}
+                  className="block h-full w-full"
+                >
+                  {activeImage.avifUrl && (
+                    <source srcSet={activeImage.avifUrl} type="image/avif" />
+                  )}
+                  <img
+                    data-testid="active-product-image"
+                    src={activeImage.url}
+                    alt={activeImage.alt}
+                    className="h-full w-full object-cover"
+                  />
+                </motion.picture>
+              )}
+            </AnimatePresence>
 
             <div className="absolute top-3 left-3 flex flex-wrap gap-2">
               {product.isAiGenerated ? (
-                <Badge variant="illustrative">
+                <Badge variant="illustrative" className="backdrop-blur-md">
                   <Sparkles className="h-3 w-3" aria-hidden="true" />
                   Visuel illustratif
                 </Badge>
               ) : (
-                <Badge variant="success">
+                <Badge variant="success" className="backdrop-blur-md">
                   <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                   {locale === "fr" ? "Photo réelle" : "Real photo"}
                 </Badge>
@@ -530,16 +541,16 @@ export function ProductDetailClient({
                 setZoomOpen(true);
               }}
               aria-label="Agrandir l'image"
-              className="absolute right-3 bottom-3 inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[var(--color-gold-border)] bg-black/75 px-3 text-xs font-medium text-white backdrop-blur-sm hover:bg-black cursor-pointer"
+              className="absolute right-3 bottom-3 inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--color-gold-border)] bg-black/75 px-3 text-xs font-medium text-white backdrop-blur-md transition-transform hover:bg-black active:scale-95"
             >
               <ZoomIn className="h-4 w-4 text-[var(--color-gold)]" aria-hidden="true" />
               Zoom
             </button>
           </div>
 
-          {/* Thumbnails */}
+          {/* Thumbnails — Horizontal swipeable on mobile */}
           {product.images.length > 1 && (
-            <div className="flex flex-wrap gap-2.5" role="group" aria-label="Miniatures galerie">
+            <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible" role="group" aria-label="Miniatures galerie">
               {product.images.map((img) => {
                 const isActive = activeImage?.id === img.id;
                 return (
@@ -548,10 +559,10 @@ export function ProductDetailClient({
                     type="button"
                     onClick={() => setSelectedImageId(img.id)}
                     aria-pressed={isActive}
-                    className={`h-18 w-18 overflow-hidden rounded-lg border transition-all cursor-pointer ${
+                    className={`h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-xl border transition-all sm:h-18 sm:w-18 ${
                       isActive
                         ? "border-[var(--color-gold)] ring-2 ring-[var(--color-gold)]"
-                        : "border-[var(--color-border)] opacity-75 hover:opacity-100"
+                        : "border-[var(--color-border)] opacity-70 hover:opacity-100"
                     }`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1046,7 +1057,7 @@ export function ProductDetailClient({
               Produits similaires
             </h2>
           </div>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
             {product.similarProducts.map((item) => (
               <ProductCard key={item.id} item={item} />
             ))}
@@ -1063,13 +1074,42 @@ export function ProductDetailClient({
               Complète le look
             </h2>
           </div>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
             {product.completeTheLook.map((item) => (
               <ProductCard key={item.id} item={item} />
             ))}
           </div>
         </section>
       )}
+
+      {/* Sticky Mobile Bottom Purchase Bar (above MobileBottomNav) */}
+      <div className="glass-luxury fixed inset-x-0 bottom-[3.85rem] z-30 flex items-center justify-between gap-3 border-t border-[var(--color-gold-border)]/50 px-4 py-2.5 md:hidden">
+        <div className="min-w-0">
+          <p className="truncate text-[10px] font-medium uppercase tracking-wider text-[var(--color-fg-muted)]">
+            {selectedColor} {activeVariant ? `· ${activeVariant.size}` : ""}
+          </p>
+          <p className="tabular-nums text-sm font-semibold text-[var(--color-gold-text)]">
+            {baseDisplayPrice > 0
+              ? formatPrice(finalDisplayPrice, currency, locale)
+              : locale === "fr"
+                ? "Sur demande"
+                : "On request"}
+          </p>
+        </div>
+        <Button
+          variant="primary"
+          size="sm"
+          onClick={() => void handleAddToCart()}
+          isLoading={addingToCart}
+          disabled={!activeVariant || activeVariant.availableQuantity <= 0 || baseDisplayPrice <= 0}
+          className="shrink-0 px-4"
+        >
+          <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
+          {!activeVariant || activeVariant.availableQuantity <= 0 || baseDisplayPrice <= 0
+            ? "Indisponible"
+            : "Ajouter"}
+        </Button>
+      </div>
 
       {/* Zoom Lightbox Modal */}
       <Modal

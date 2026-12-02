@@ -12,9 +12,9 @@ const CARD_CLASSES: Record<CardVariant, string> = {
   elevated:
     "bg-[var(--color-surface-elevated)] border border-[var(--color-border-strong)] shadow-[var(--shadow-card)]",
   luxury:
-    "bg-[var(--color-surface)] border border-[var(--color-gold-border)] shadow-[var(--shadow-card)]",
+    "bg-[var(--color-surface)] border border-[var(--color-gold-border)]/75 shadow-[var(--shadow-card)]",
   interactive:
-    "bg-[var(--color-surface)] border border-[var(--color-border)] transition-all duration-200 hover:border-[var(--color-gold-border)] hover:shadow-[var(--shadow-card)]",
+    "bg-[var(--color-surface)] border border-[var(--color-border)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--color-gold-border)] hover:shadow-[var(--shadow-elevated)]",
 };
 
 export function Card({
@@ -24,7 +24,7 @@ export function Card({
 }: CardProps) {
   return (
     <div
-      className={cn("rounded-xl p-5 sm:p-6", CARD_CLASSES[variant], className)}
+      className={cn("rounded-2xl p-4 sm:p-6", CARD_CLASSES[variant], className)}
       {...props}
     />
   );

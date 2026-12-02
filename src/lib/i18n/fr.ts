@@ -37,11 +37,11 @@ export const frDictionary: Dictionary = {
     titleAccent: "la Nuit.",
     subtitle:
       "Une sélection exigeante de sneakers d'exception, chaussures artisanales, prêt-à-porter contemporain et créations africaines modernes — conçue pour le Cameroun, l'Afrique et l'Europe.",
-    ctaCatalogue: "Explorer les pièces auditées",
+    ctaCatalogue: "Explorer le vestiaire",
     ctaDesignSystem: "Découvrir l'identité",
     marketsLabel: "Zones desservies",
     marketsValue: "Cameroun · Afrique · Europe",
-    currencyNote: "Prix natifs en FCFA (XAF sans décimales) · Conversion EUR/USD administrable",
+    currencyNote: "Prix natifs en FCFA (XAF) · Conversion EUR/USD en direct",
   },
   pillars: {
     heading: "Pensée pour les réalités du commerce camerounais",
@@ -155,7 +155,7 @@ export const frDictionary: Dictionary = {
       "Europe (EUR)",
       "International (USD)",
     ],
-    legalNote: "Architecture Phase 1 · Fondations, Identité & Design System",
+    legalNote: "Maison ZAPATA · Douala · Yaoundé · Paris",
     copyright: "ZAPATA Shop. Tous droits réservés.",
   },
 };
