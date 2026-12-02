@@ -12,6 +12,7 @@ import {
   PageTransition,
   ScrollProgressBar,
 } from "@/components/motion/MotionPrimitives";
+import { ZapataSplashIntro } from "@/components/motion/ZapataSplashIntro";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -76,6 +77,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           >
             Aller au contenu principal
           </a>
+          <ZapataSplashIntro />
           <ScrollProgressBar />
           <ServiceWorkerRegistrar />
           <Header />

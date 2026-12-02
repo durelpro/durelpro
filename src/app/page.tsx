@@ -4,7 +4,9 @@ import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
+  Award,
   CheckCircle2,
+  Coins,
   Globe2,
   Layers,
   ShieldCheck,
@@ -17,13 +19,16 @@ import { usePreferences } from "@/components/providers/AppProviders";
 import { Badge } from "@/components/ui/Badge";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { InteractiveShowcase } from "@/components/showcase/InteractiveShowcase";
+import { HeroLookbookDeck } from "@/components/showcase/HeroLookbookDeck";
 import {
   GoldAmbientHalo,
   LUXURY_EASE,
   LuxuryMarquee,
   LuxuryReveal,
+  MaskedReveal,
   StaggerContainer,
   StaggerItem,
+  TiltLuxuryCard,
 } from "@/components/motion/MotionPrimitives";
 import { CATALOG_CATEGORIES } from "@/config/site";
 import {
@@ -55,29 +60,59 @@ export default function HomePage() {
   const { dict, locale } = usePreferences();
   const allItems = getStorefrontItems();
   const realOwnerItems = allItems.filter((item) => !item.isAiGenerated);
-  const spotlightReal = realOwnerItems[1] ?? realOwnerItems[0]!;
-  const secondaryReal = realOwnerItems[5] ?? realOwnerItems[0]!;
+  const heroDeckItems = [
+    realOwnerItems[1],
+    realOwnerItems[5],
+    realOwnerItems[0],
+    realOwnerItems[2],
+  ].filter((x): x is NonNullable<typeof x> => Boolean(x));
+
+  const pillars = [
+    {
+      icon: ShieldCheck,
+      valueFr: "100 %",
+      valueEn: "100%",
+      labelFr: "Photos authentifiées",
+      labelEn: "Verified photography",
+    },
+    {
+      icon: Truck,
+      valueFr: "24h–48h",
+      valueEn: "24h–48h",
+      labelFr: "Douala & Yaoundé",
+      labelEn: "Douala & Yaoundé",
+    },
+    {
+      icon: Coins,
+      valueFr: "XAF · € · $",
+      valueEn: "XAF · € · $",
+      labelFr: "Mobile Money & Carte",
+      labelEn: "Mobile Money & Card",
+    },
+    {
+      icon: Award,
+      valueFr: "3 Zones",
+      valueEn: "3 Regions",
+      labelFr: "Cameroun · Afrique · Europe",
+      labelEn: "Cameroon · Africa · Europe",
+    },
+  ] as const;
 
   return (
     <div className="relative overflow-x-clip">
       <GoldAmbientHalo />
 
       {/* =====================================================================
-          EDITORIAL HERO — Mobile-First Luxury Composition
+          EDITORIAL HERO — Masked Couture Headline + Swipeable 3D Lookbook
          ===================================================================== */}
-      <section className="relative mx-auto max-w-7xl px-4 pt-6 pb-10 sm:px-6 sm:pt-14 sm:pb-16 lg:px-10 lg:pt-20 lg:pb-20">
+      <section className="relative mx-auto max-w-7xl px-4 pt-5 pb-10 sm:px-6 sm:pt-14 sm:pb-16 lg:px-10 lg:pt-20 lg:pb-20">
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left Copy Column */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, ease: LUXURY_EASE }}
-            className="space-y-5 sm:space-y-6 lg:col-span-6"
-          >
+          <div className="space-y-5 sm:space-y-6 lg:col-span-6">
             <motion.div
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.06, ease: LUXURY_EASE }}
+              transition={{ duration: 0.45, delay: 0.05, ease: LUXURY_EASE }}
             >
               <Badge variant="gold" className="rounded-full px-3 py-1">
                 <span
@@ -88,56 +123,54 @@ export default function HomePage() {
               </Badge>
             </motion.div>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.12, ease: LUXURY_EASE }}
-              className="font-display text-[2.75rem] font-semibold leading-[0.98] tracking-tight text-[var(--color-fg)] sm:text-6xl lg:text-[4.65rem]"
-            >
-              {dict.hero.titleLine1}{" "}
-              <span className="gold-shimmer-text italic">
-                {dict.hero.titleAccent}
-              </span>
-            </motion.h1>
+            <h1 className="font-display text-[2.8rem] font-semibold leading-[0.97] tracking-tight text-[var(--color-fg)] sm:text-6xl lg:text-[4.75rem]">
+              <MaskedReveal delay={0.1}>{dict.hero.titleLine1}</MaskedReveal>{" "}
+              <MaskedReveal delay={0.2}>
+                <span className="gold-shimmer-text italic">
+                  {dict.hero.titleAccent}
+                </span>
+              </MaskedReveal>
+            </h1>
 
             <motion.p
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2, ease: LUXURY_EASE }}
+              transition={{ duration: 0.6, delay: 0.28, ease: LUXURY_EASE }}
               className="max-w-xl text-sm leading-relaxed text-[var(--color-fg-muted)] sm:text-base lg:text-lg"
             >
               {dict.hero.subtitle}
             </motion.p>
 
-            {/* Primary & Secondary CTAs — Full thumb comfort on phone */}
+            {/* Primary & Secondary CTAs */}
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.26, ease: LUXURY_EASE }}
+              transition={{ duration: 0.55, delay: 0.34, ease: LUXURY_EASE }}
               className="grid grid-cols-1 gap-3 pt-1 sm:flex sm:flex-wrap sm:items-center"
             >
               <Link
                 href="/catalogue"
-                className="gold-shine-btn inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[var(--color-gold)] px-6 text-xs font-semibold uppercase tracking-[0.16em] text-[#070709] shadow-[var(--shadow-gold-glow)] transition-transform active:scale-[0.98] sm:text-sm"
+                className="gold-shine-btn inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[var(--color-gold)] px-6 text-xs font-semibold uppercase tracking-[0.16em] text-[#070709] shadow-[var(--shadow-gold-glow)] transition-transform active:scale-[0.97] sm:text-sm"
               >
                 <span>{dict.hero.ctaCatalogue}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
 
               <Link
-                href="/collections"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[var(--color-gold-border)] bg-[var(--color-surface)]/65 px-6 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-gold-text)] backdrop-blur-sm transition-all hover:bg-[var(--color-gold-soft)] active:scale-[0.98] sm:text-sm"
+                href="/style-swipe"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[var(--color-gold-border)] bg-[var(--color-surface)]/65 px-6 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-gold-text)] backdrop-blur-sm transition-all hover:bg-[var(--color-gold-soft)] active:scale-[0.97] sm:text-sm"
               >
-                {locale === "fr" ? "Voir les collections" : "View collections"}
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                {locale === "fr" ? "Découvrir en Style Swipe" : "Try Style Swipe"}
               </Link>
             </motion.div>
 
-            {/* Editorial Trust Bar */}
+            {/* Editorial Origin Strip */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.34 }}
-              className="grid grid-cols-2 gap-3 border-t border-[var(--color-border)] pt-5 text-xs text-[var(--color-fg-muted)] sm:flex sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-2"
+              transition={{ duration: 0.6, delay: 0.42 }}
+              className="hidden flex-wrap items-center gap-x-6 gap-y-2 border-t border-[var(--color-border)] pt-5 text-xs text-[var(--color-fg-muted)] sm:flex"
             >
               <span className="inline-flex items-center gap-2">
                 <Globe2
@@ -148,94 +181,12 @@ export default function HomePage() {
                   {dict.hero.marketsValue}
                 </strong>
               </span>
-              <span className="inline-flex items-center gap-2">
-                <ShieldCheck
-                  className="h-4 w-4 shrink-0 text-[var(--color-emerald-text)]"
-                  aria-hidden="true"
-                />
-                <span>
-                  {locale === "fr" ? "Photos authentifiées" : "Verified photos"}
-                </span>
-              </span>
-              <span className="col-span-2 inline-flex items-center gap-2 sm:col-span-1">
-                <Truck
-                  className="h-4 w-4 shrink-0 text-[var(--color-camel)]"
-                  aria-hidden="true"
-                />
-                <span>{dict.hero.currencyNote}</span>
-              </span>
+              <span>{dict.hero.currencyNote}</span>
             </motion.div>
-          </motion.div>
+          </div>
 
-          {/* Right Editorial Dual Spotlight — Sleek 2-column Asymmetric Gallery even on Mobile */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.72, delay: 0.14, ease: LUXURY_EASE }}
-            className="grid grid-cols-2 items-start gap-3 sm:gap-5 lg:col-span-6"
-          >
-            {[spotlightReal, secondaryReal].map((piece, idx) => (
-              <motion.div
-                key={piece.id}
-                whileHover={{ y: -6 }}
-                whileTap={{ scale: 0.985 }}
-                transition={{ duration: 0.35, ease: LUXURY_EASE }}
-                className={idx === 1 ? "mt-5 sm:mt-10" : ""}
-              >
-                <Link
-                  href={`/produit/${piece.slug}`}
-                  className="group relative block overflow-hidden rounded-2xl border border-[var(--color-gold-border)]/80 bg-[var(--color-surface)] shadow-[var(--shadow-elevated)] sm:rounded-3xl"
-                >
-                  <div
-                    className="relative aspect-[3/4] w-full overflow-hidden bg-cover bg-center"
-                    style={{
-                      backgroundImage: `url(${piece.media.lqipDataUri})`,
-                    }}
-                  >
-                    <picture>
-                      <source srcSet={piece.media.avifUrl} type="image/avif" />
-                      <source srcSet={piece.media.webpUrl} type="image/webp" />
-                      <img
-                        src={piece.media.webpUrl}
-                        alt={piece.modelName}
-                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-108"
-                      />
-                    </picture>
-
-                    {/* Velvet Bottom Scrim */}
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/92 via-[#070709]/25 to-transparent"
-                    />
-
-                    <div className="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5">
-                      <Badge
-                        variant="success"
-                        className="backdrop-blur-md px-2 py-0.5 text-[9px] sm:px-2.5 sm:py-1 sm:text-[10px]"
-                      >
-                        <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                        {locale === "fr" ? "Photo réelle" : "Real photo"}
-                      </Badge>
-                    </div>
-
-                    <div className="absolute inset-x-0 bottom-0 p-3 sm:p-5">
-                      <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[var(--color-gold-bright)] sm:text-[10px]">
-                        {piece.brand}
-                      </p>
-                      <div className="mt-0.5 flex items-end justify-between gap-2">
-                        <p className="line-clamp-2 font-display text-sm font-semibold leading-tight text-[#F7F3EB] sm:text-lg">
-                          {piece.modelName}
-                        </p>
-                        <span className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--color-gold-border)] bg-black/50 text-[var(--color-gold-bright)] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:inline-flex">
-                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
-          </motion.div>
+          {/* Right Lookbook: Swipeable 3D Deck on Phone / 3D-Tilt Duo on Desktop */}
+          <HeroLookbookDeck items={heroDeckItems} locale={locale} />
         </div>
       </section>
 
@@ -245,11 +196,42 @@ export default function HomePage() {
       <LuxuryMarquee items={locale === "fr" ? MARQUEE_FR : MARQUEE_EN} />
 
       {/* =====================================================================
+          KINETIC MAISON PILLARS BAR (2x2 Mobile / 4-col Desktop)
+         ===================================================================== */}
+      <section
+        aria-label={locale === "fr" ? "Engagements Maison ZAPATA" : "House of ZAPATA Pillars"}
+        className="mx-auto max-w-7xl px-4 pt-7 pb-2 sm:px-6 sm:pt-10 lg:px-10"
+      >
+        <StaggerContainer className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
+          {pillars.map((pillar) => {
+            const Icon = pillar.icon;
+            return (
+              <StaggerItem key={pillar.labelFr}>
+                <div className="flex items-center gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]/80 px-3.5 py-3 shadow-[var(--shadow-card)] backdrop-blur-sm transition-colors hover:border-[var(--color-gold-border)] sm:px-4 sm:py-4">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--color-gold-border)]/70 bg-[var(--color-gold-soft)] text-[var(--color-gold-text)] sm:h-10 sm:w-10">
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-display text-base font-semibold leading-tight text-[var(--color-fg)] sm:text-lg">
+                      {locale === "fr" ? pillar.valueFr : pillar.valueEn}
+                    </p>
+                    <p className="truncate text-[10px] text-[var(--color-fg-muted)] sm:text-xs">
+                      {locale === "fr" ? pillar.labelFr : pillar.labelEn}
+                    </p>
+                  </div>
+                </div>
+              </StaggerItem>
+            );
+          })}
+        </StaggerContainer>
+      </section>
+
+      {/* =====================================================================
           QUICK MOBILE-FIRST CATEGORY SWIPE RAIL
          ===================================================================== */}
       <section
         aria-label={locale === "fr" ? "Accès rapide par univers" : "Quick category access"}
-        className="mx-auto max-w-7xl px-4 pt-8 pb-2 sm:px-6 lg:px-10"
+        className="mx-auto max-w-7xl px-4 pt-6 pb-2 sm:px-6 lg:px-10"
       >
         <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
           <Link
@@ -277,7 +259,7 @@ export default function HomePage() {
       <InteractiveShowcase items={allItems} />
 
       {/* =====================================================================
-          PRIORITY BOUTIQUE PIECES — 2-Column Mobile Grid + Staggered Reveal
+          PRIORITY BOUTIQUE PIECES — 2-Column Mobile Grid + 3D Tilt Cards
          ===================================================================== */}
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-10">
         <LuxuryReveal className="flex flex-wrap items-end justify-between gap-4">
@@ -320,7 +302,7 @@ export default function HomePage() {
       </section>
 
       {/* =====================================================================
-          CURATED EDITORIAL COLLECTIONS — Visual Photography Cards
+          CURATED EDITORIAL COLLECTIONS — 3D Tilt Visual Photography Cards
          ===================================================================== */}
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-10">
         <LuxuryReveal className="flex flex-wrap items-end justify-between gap-4">
@@ -353,66 +335,67 @@ export default function HomePage() {
             );
             return (
               <StaggerItem key={col.slug}>
-                <Link
-                  href={`/collections#${col.slug}`}
-                  className="group relative flex min-h-[240px] flex-col justify-end overflow-hidden rounded-3xl border border-[var(--color-gold-border)]/50 bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] transition-all duration-300 hover:border-[var(--color-gold)] hover:shadow-[var(--shadow-elevated)] sm:min-h-[290px] sm:p-7"
-                >
-                  {coverItem && (
+                <TiltLuxuryCard maxTilt={4} className="group rounded-3xl">
+                  <Link
+                    href={`/collections#${col.slug}`}
+                    className="relative flex min-h-[240px] flex-col justify-end overflow-hidden rounded-3xl border border-[var(--color-gold-border)]/50 bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)] transition-all duration-300 hover:border-[var(--color-gold)] hover:shadow-[var(--shadow-elevated)] sm:min-h-[290px] sm:p-7"
+                  >
+                    {coverItem && (
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-cover bg-center"
+                        style={{
+                          backgroundImage: `url(${coverItem.media.lqipDataUri})`,
+                        }}
+                      >
+                        <picture>
+                          <source
+                            srcSet={coverItem.media.avifUrl}
+                            type="image/avif"
+                          />
+                          <source
+                            srcSet={coverItem.media.webpUrl}
+                            type="image/webp"
+                          />
+                          <img
+                            src={coverItem.media.webpUrl}
+                            alt=""
+                            loading="lazy"
+                            className="h-full w-full object-cover opacity-55 transition-transform duration-700 ease-out group-hover:scale-106 group-hover:opacity-68"
+                          />
+                        </picture>
+                      </div>
+                    )}
+
                     <div
                       aria-hidden="true"
-                      className="absolute inset-0 bg-cover bg-center"
-                      style={{
-                        backgroundImage: `url(${coverItem.media.lqipDataUri})`,
-                      }}
-                    >
-                      <picture>
-                        <source
-                          srcSet={coverItem.media.avifUrl}
-                          type="image/avif"
-                        />
-                        <source
-                          srcSet={coverItem.media.webpUrl}
-                          type="image/webp"
-                        />
-                        <img
-                          src={coverItem.media.webpUrl}
-                          alt=""
-                          loading="lazy"
-                          className="h-full w-full object-cover opacity-55 transition-transform duration-700 ease-out group-hover:scale-105 group-hover:opacity-65"
-                        />
-                      </picture>
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709] via-[#070709]/72 to-[#070709]/25"
+                    />
+
+                    <div className="relative z-10 space-y-2.5">
+                      <Badge
+                        variant={
+                          col.slug === "sneakers-collector" ? "success" : "gold"
+                        }
+                        className="w-fit backdrop-blur-md"
+                      >
+                        {locale === "fr" ? col.badgeFr : col.badgeEn}
+                      </Badge>
+                      <h3 className="font-display text-2xl font-semibold text-[#F7F3EB] sm:text-3xl">
+                        {locale === "fr" ? col.titleFr : col.titleEn}
+                      </h3>
+                      <p className="line-clamp-2 max-w-lg text-xs leading-relaxed text-[#D8D0C2] sm:text-sm">
+                        {locale === "fr" ? col.subtitleFr : col.subtitleEn}
+                      </p>
+                      <span className="inline-flex items-center gap-1.5 pt-1 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-gold-bright)] transition-all group-hover:gap-2.5">
+                        {locale === "fr"
+                          ? "Explorer la collection"
+                          : "Explore collection"}
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
                     </div>
-                  )}
-
-                  {/* Deep Editorial Scrim */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709] via-[#070709]/72 to-[#070709]/25"
-                  />
-
-                  <div className="relative z-10 space-y-2.5">
-                    <Badge
-                      variant={
-                        col.slug === "sneakers-collector" ? "success" : "gold"
-                      }
-                      className="w-fit backdrop-blur-md"
-                    >
-                      {locale === "fr" ? col.badgeFr : col.badgeEn}
-                    </Badge>
-                    <h3 className="font-display text-2xl font-semibold text-[#F7F3EB] sm:text-3xl">
-                      {locale === "fr" ? col.titleFr : col.titleEn}
-                    </h3>
-                    <p className="line-clamp-2 max-w-lg text-xs leading-relaxed text-[#D8D0C2] sm:text-sm">
-                      {locale === "fr" ? col.subtitleFr : col.subtitleEn}
-                    </p>
-                    <span className="inline-flex items-center gap-1.5 pt-1 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-gold-bright)] transition-all group-hover:gap-2.5">
-                      {locale === "fr"
-                        ? "Explorer la collection"
-                        : "Explore collection"}
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </span>
-                  </div>
-                </Link>
+                  </Link>
+                </TiltLuxuryCard>
               </StaggerItem>
             );
           })}
@@ -477,7 +460,7 @@ export default function HomePage() {
                   <Link
                     key={exp.href}
                     href={exp.href}
-                    className="group flex flex-col justify-between gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)]/80 p-4 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--color-gold-border)] hover:bg-[var(--color-surface-elevated)] sm:p-5"
+                    className="group flex flex-col justify-between gap-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-subtle)]/80 p-4 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--color-gold-border)] hover:bg-[var(--color-surface-elevated)] active:scale-[0.98] sm:p-5"
                   >
                     <div className="space-y-2.5">
                       <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--color-gold-border)] bg-[var(--color-gold-soft)] text-[var(--color-gold-text)] transition-transform duration-300 group-hover:scale-110">

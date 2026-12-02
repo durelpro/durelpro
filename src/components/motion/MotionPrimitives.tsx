@@ -1,8 +1,15 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type MouseEvent, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { motion, useScroll, useSpring } from "framer-motion";
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import { Sparkles } from "lucide-react";
 import { useAdaptiveMotion } from "@/lib/hooks/useAdaptiveMotion";
 import { cn } from "@/lib/cn";
@@ -39,12 +46,41 @@ export function PageTransition({ children }: { children: ReactNode }) {
   return (
     <motion.div
       key={pathname}
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.32, ease: LUXURY_EASE }}
+      transition={{ duration: 0.34, ease: LUXURY_EASE }}
     >
       {children}
     </motion.div>
+  );
+}
+
+/** Couture clip-masked line reveal for editorial headlines */
+export function MaskedReveal({
+  children,
+  delay = 0,
+  className,
+}: {
+  children: ReactNode;
+  delay?: number;
+  className?: string;
+}) {
+  const { lowPowerDevice } = useAdaptiveMotion();
+  if (lowPowerDevice) {
+    return <span className={cn("inline-block", className)}>{children}</span>;
+  }
+
+  return (
+    <span className={cn("inline-block overflow-hidden align-bottom", className)}>
+      <motion.span
+        initial={{ y: "105%", opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.72, delay, ease: LUXURY_EASE }}
+        className="inline-block"
+      >
+        {children}
+      </motion.span>
+    </span>
   );
 }
 
@@ -53,7 +89,7 @@ export function LuxuryReveal({
   children,
   className,
   delay = 0,
-  y = 22,
+  y = 24,
 }: {
   children: ReactNode;
   className?: string;
@@ -71,7 +107,7 @@ export function LuxuryReveal({
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.14 }}
-      transition={{ duration: 0.58, delay, ease: LUXURY_EASE }}
+      transition={{ duration: 0.62, delay, ease: LUXURY_EASE }}
       className={className}
     >
       {children}
@@ -83,7 +119,7 @@ export function LuxuryReveal({
 export function StaggerContainer({
   children,
   className,
-  stagger = 0.06,
+  stagger = 0.065,
 }: {
   children: ReactNode;
   className?: string;
@@ -99,7 +135,7 @@ export function StaggerContainer({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.08 }}
+      viewport={{ once: true, amount: 0.06 }}
       variants={{
         hidden: {},
         visible: {
@@ -131,18 +167,91 @@ export function StaggerItem({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 20, scale: 0.98 },
+        hidden: { opacity: 0, y: 22, scale: 0.97 },
         visible: {
           opacity: 1,
           y: 0,
           scale: 1,
-          transition: { duration: 0.5, ease: LUXURY_EASE },
+          transition: { duration: 0.52, ease: LUXURY_EASE },
         },
       }}
       className={className}
     >
       {children}
     </motion.div>
+  );
+}
+
+/**
+ * 3D Perspective Tilt + Specular Gold Light Reflection Card.
+ * Smooth GPU-composited spring physics on pointer devices, crisp tactile press on phones.
+ */
+export function TiltLuxuryCard({
+  children,
+  className,
+  maxTilt = 6,
+}: {
+  children: ReactNode;
+  className?: string;
+  maxTilt?: number;
+}) {
+  const { lowPowerDevice } = useAdaptiveMotion();
+  const cardRef = useRef<HTMLDivElement | null>(null);
+
+  const rawX = useMotionValue(0.5);
+  const rawY = useMotionValue(0.5);
+  const smoothX = useSpring(rawX, { stiffness: 220, damping: 24 });
+  const smoothY = useSpring(rawY, { stiffness: 220, damping: 24 });
+
+  const rotateX = useTransform(smoothY, [0, 1], [maxTilt, -maxTilt]);
+  const rotateY = useTransform(smoothX, [0, 1], [-maxTilt, maxTilt]);
+  const glareX = useTransform(smoothX, [0, 1], ["0%", "100%"]);
+  const glareY = useTransform(smoothY, [0, 1], ["0%", "100%"]);
+  const glareBackground = useMotionTemplate`radial-gradient(280px circle at ${glareX} ${glareY}, rgba(248, 227, 156, 0.16), transparent 70%)`;
+
+  function handleMouseMove(e: MouseEvent<HTMLDivElement>) {
+    if (lowPowerDevice || !cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = (e.clientY - rect.top) / rect.height;
+    rawX.set(Math.max(0, Math.min(1, x)));
+    rawY.set(Math.max(0, Math.min(1, y)));
+  }
+
+  function handleMouseLeave() {
+    rawX.set(0.5);
+    rawY.set(0.5);
+  }
+
+  if (lowPowerDevice) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <div style={{ perspective: 1000 }} className="h-full">
+      <motion.div
+        ref={cardRef}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        whileHover={{ y: -5 }}
+        whileTap={{ scale: 0.98 }}
+        style={{
+          rotateX,
+          rotateY,
+          transformStyle: "preserve-3d",
+        }}
+        transition={{ duration: 0.25, ease: LUXURY_EASE }}
+        className={cn("relative h-full", className)}
+      >
+        {children}
+        {/* Specular gold glare layer */}
+        <motion.div
+          aria-hidden="true"
+          style={{ background: glareBackground }}
+          className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        />
+      </motion.div>
+    </div>
   );
 }
 
@@ -184,30 +293,41 @@ export function LuxuryMarquee({
   );
 }
 
-/** Ambient studio glow orbs behind the hero */
+const GOLD_MOTES = [
+  { left: "8%", top: "78%", size: 3, delay: 0, duration: 8.5 },
+  { left: "18%", top: "62%", size: 2, delay: 1.4, duration: 10 },
+  { left: "29%", top: "84%", size: 3.5, delay: 0.6, duration: 9.2 },
+  { left: "42%", top: "70%", size: 2, delay: 2.2, duration: 11 },
+  { left: "56%", top: "80%", size: 3, delay: 0.9, duration: 8.8 },
+  { left: "68%", top: "64%", size: 2.5, delay: 1.9, duration: 9.6 },
+  { left: "79%", top: "82%", size: 3.5, delay: 0.3, duration: 10.5 },
+  { left: "91%", top: "72%", size: 2, delay: 2.8, duration: 9 },
+] as const;
+
+/** Ambient studio glow orbs + rising warm gold dust particles */
 export function GoldAmbientHalo() {
   const { lowPowerDevice } = useAdaptiveMotion();
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] overflow-hidden"
+      className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] overflow-hidden"
     >
       <motion.div
         animate={
           lowPowerDevice
             ? undefined
             : {
-                scale: [1, 1.08, 1],
-                opacity: [0.22, 0.34, 0.22],
-                x: [0, 18, 0],
+                scale: [1, 1.09, 1],
+                opacity: [0.22, 0.36, 0.22],
+                x: [0, 22, 0],
               }
         }
         transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -top-32 left-1/2 h-[380px] w-[540px] -translate-x-1/2 rounded-full blur-3xl sm:h-[460px] sm:w-[760px]"
+        className="absolute -top-32 left-1/2 h-[380px] w-[540px] -translate-x-1/2 rounded-full blur-3xl sm:h-[460px] sm:w-[780px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(212,175,55,0.48) 0%, rgba(110,29,42,0.22) 52%, transparent 74%)",
+            "radial-gradient(circle, rgba(212,175,55,0.5) 0%, rgba(110,29,42,0.22) 52%, transparent 74%)",
         }}
       />
       <motion.div
@@ -215,18 +335,44 @@ export function GoldAmbientHalo() {
           lowPowerDevice
             ? undefined
             : {
-                scale: [1.05, 0.96, 1.05],
-                opacity: [0.12, 0.22, 0.12],
-                y: [0, 20, 0],
+                scale: [1.05, 0.95, 1.05],
+                opacity: [0.12, 0.24, 0.12],
+                y: [0, 24, 0],
               }
         }
         transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute top-24 -right-24 h-[260px] w-[260px] rounded-full blur-3xl sm:h-[360px] sm:w-[360px]"
+        className="absolute top-28 -right-24 h-[260px] w-[260px] rounded-full blur-3xl sm:h-[360px] sm:w-[360px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(200,162,114,0.35) 0%, transparent 70%)",
+            "radial-gradient(circle, rgba(200,162,114,0.38) 0%, transparent 70%)",
         }}
       />
+
+      {!lowPowerDevice &&
+        GOLD_MOTES.map((mote, i) => (
+          <motion.span
+            key={i}
+            initial={{ opacity: 0, y: 0 }}
+            animate={{
+              opacity: [0, 0.7, 0],
+              y: [-10, -140],
+              x: [0, i % 2 === 0 ? 14 : -14],
+            }}
+            transition={{
+              duration: mote.duration,
+              delay: mote.delay,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            style={{
+              left: mote.left,
+              top: mote.top,
+              width: mote.size,
+              height: mote.size,
+            }}
+            className="absolute rounded-full bg-[var(--color-gold-bright)] shadow-[0_0_8px_rgba(248,227,156,0.9)]"
+          />
+        ))}
     </div>
   );
 }

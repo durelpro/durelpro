@@ -226,15 +226,38 @@ export function InteractiveShowcase({ items }: InteractiveShowcaseProps) {
                     lowPowerDevice
                       ? false
                       : activeMode === "hanger"
-                        ? { opacity: 0, y: -10, rotate: -2 }
-                        : { opacity: 0, y: 18, scale: 0.97 }
+                        ? { opacity: 0, y: -12, rotate: -2.4 }
+                        : { opacity: 0, y: 18, scale: 0.96 }
                   }
-                  animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
-                  transition={{
-                    duration: lowPowerDevice ? 0 : 0.45,
-                    delay: lowPowerDevice ? 0 : idx * 0.07,
-                    ease: LUXURY_EASE,
-                  }}
+                  animate={
+                    lowPowerDevice
+                      ? { opacity: 1, y: 0, rotate: 0, scale: 1 }
+                      : activeMode === "hanger"
+                        ? {
+                            opacity: 1,
+                            y: 0,
+                            scale: 1,
+                            rotate: [0, idx % 2 === 0 ? 1.1 : -1.1, 0],
+                          }
+                        : { opacity: 1, y: 0, rotate: 0, scale: 1 }
+                  }
+                  transition={
+                    activeMode === "hanger" && !lowPowerDevice
+                      ? {
+                          opacity: { duration: 0.45, delay: idx * 0.07 },
+                          y: { duration: 0.45, delay: idx * 0.07, ease: LUXURY_EASE },
+                          rotate: {
+                            duration: 5.5 + idx * 0.6,
+                            repeat: Infinity,
+                            ease: "easeInOut",
+                          },
+                        }
+                      : {
+                          duration: lowPowerDevice ? 0 : 0.45,
+                          delay: lowPowerDevice ? 0 : idx * 0.07,
+                          ease: LUXURY_EASE,
+                        }
+                  }
                   whileHover={hoverAnim}
                   whileTap={lowPowerDevice ? undefined : { scale: 0.98 }}
                   style={
@@ -275,9 +298,22 @@ export function InteractiveShowcase({ items }: InteractiveShowcaseProps) {
                     </picture>
 
                     {activeMode === "footwear-pedestal" && (
+                      <>
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/85 via-black/35 to-transparent"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute bottom-2 left-1/2 h-2.5 w-3/4 -translate-x-1/2 rounded-full bg-[var(--color-gold)]/40 blur-md transition-all duration-500 group-hover:w-5/6 group-hover:bg-[var(--color-gold)]/65"
+                        />
+                      </>
+                    )}
+
+                    {activeMode === "invisible-mannequin" && (
                       <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/80 via-black/30 to-transparent"
+                        className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-[var(--color-gold)]/20"
                       />
                     )}
 
